@@ -66,6 +66,9 @@
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11"
+    },
+    "i18next-scanner": {
+      "i18next": "$i18next"
     }
   }
 }
