@@ -289,5 +289,7 @@
   "No error message available.": "No error message available.",
   "Error details of {{name}}": "Error details of {{name}}",
   "Show error details of {{name}}": "Show error details of {{name}}",
-  "Show totals row": "Show totals row"
+  "Show totals row": "Show totals row",
+  "Income": "Income",
+  "Net": "Net"
 }

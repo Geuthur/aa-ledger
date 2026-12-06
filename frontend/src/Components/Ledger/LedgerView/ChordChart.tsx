@@ -1,5 +1,6 @@
 // React
 import { Fragment, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 // Third Party
 import { formatIsk, renderTooltip } from "aa-geuthur-react";
@@ -15,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import type { BillboardData } from "@/Api/schema";
 import { useAnimationProgress, prefersReducedMotion } from "@/Hooks/useAnimationProgress";
 import { buildChordMatrix } from "@/Utils/billboard";
+import type { ChordKind } from "@/Utils/billboard";
 
 const SIZE = 560;
 const LABEL_SPACE = 110;
@@ -23,11 +25,29 @@ const INNER_RADIUS = OUTER_RADIUS - 10;
 const HOVER_POP = 6;
 const DIMMED = 0.08;
 const BULLET_RADIUS = 5;
+const BRACKET_GAP = 4;
+const BRACKET_WIDTH = 4;
+const LABEL_OFFSET = BRACKET_GAP + BRACKET_WIDTH + 6;
+
+const INCOME_COLORS = ["#2e7d32", "#43a047", "#66bb6a", "#81c784"];
+const COSTS_COLORS = ["#e05252", "#c62828", "#ef9a9a"];
+const INCOME_COLOR = "#43a047";
+const COSTS_COLOR = "#e05252";
 
 type Active = { kind: "group"; index: number } | { kind: "ribbon"; key: string } | null;
 
 const ribbonKey = (chord: Chord) => `${chord.source.index}-${chord.target.index}`;
-const color = (index: number) => schemeTableau10[index % schemeTableau10.length];
+
+/** Income categories are green, cost categories red and sources keep the Tableau colours. */
+function nodeColors(kinds: ChordKind[]): string[] {
+  const seen: Record<ChordKind, number> = { income: 0, costs: 0, source: 0 };
+  return kinds.map((kind) => {
+    const index = seen[kind]++;
+    if (kind === "income") return INCOME_COLORS[index % INCOME_COLORS.length];
+    if (kind === "costs") return COSTS_COLORS[index % COSTS_COLORS.length];
+    return schemeTableau10[index % schemeTableau10.length];
+  });
+}
 
 // d3 measures angles clockwise from 12 o'clock.
 const point = (angle: number, radius: number) =>
@@ -47,15 +67,18 @@ const bulletOffset = (index: number) => ((index * 53) % 100) / 100;
 
 interface ChordDiagramProps {
   names: string[];
+  kinds: ChordKind[];
   // Colour per name, so that hiding a node does not recolour the others.
   colors: string[];
   chords: Chords;
   title?: string;
+  summary?: ReactNode;
   onSelect: (index: number) => void;
 }
 
 /** Arcs grow, ribbons fade in, bullets flow along the links and hovering highlights the connected flows, like the former amCharts diagram. */
-function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramProps) {
+function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }: ChordDiagramProps) {
+  const { t } = useTranslation();
   const progress = useAnimationProgress();
   const [active, setActive] = useState<Active>(null);
   const animateBullets = !prefersReducedMotion();
@@ -71,6 +94,26 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
         startAngle: group.startAngle,
         // The arc sweeps out from its start angle while the diagram appears.
         endAngle: group.startAngle + (group.endAngle - group.startAngle) * progress,
+      }) ?? undefined;
+
+  // A flow takes the colour of its category: green for income, red for costs.
+  const flowColor = (chord: Chord) =>
+    kinds[chord.source.index] === "source" ? colors[chord.target.index] : colors[chord.source.index];
+
+  // Brackets outside the arcs mark the income side and the cost side.
+  const brackets = (["income", "costs"] as const).flatMap((kind) => {
+    const groups = chords.groups.filter((group) => kinds[group.index] === kind);
+    if (groups.length === 0) return [];
+    const startAngle = Math.min(...groups.map((group) => group.startAngle));
+    const endAngle = Math.max(...groups.map((group) => group.endAngle));
+    return [{ kind, startAngle, endAngle, color: kind === "income" ? INCOME_COLOR : COSTS_COLOR }];
+  });
+  const bracketPath = (startAngle: number, endAngle: number) =>
+    arc<{ startAngle: number; endAngle: number }>()
+      .innerRadius(OUTER_RADIUS + BRACKET_GAP)
+      .outerRadius(OUTER_RADIUS + BRACKET_GAP + BRACKET_WIDTH)({
+        startAngle,
+        endAngle: startAngle + (endAngle - startAngle) * progress,
       }) ?? undefined;
 
   const ribbonOpacity = (chord: Chord) => {
@@ -100,6 +143,7 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
   return (
     <figure className="m-0">
       {title && <figcaption className="fw-bold text-center">{title}</figcaption>}
+      {summary}
       <svg
         viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
         role="img"
@@ -114,7 +158,7 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
                 `${names[chord.source.index]} → ${names[chord.target.index]}: ${formatIsk(chord.source.value)}`,
                 <path
                   d={ribbonPath(chord)}
-                  fill={colors[chord.source.index]}
+                  fill={flowColor(chord)}
                   fillOpacity={ribbonOpacity(chord) * progress}
                   className="lg-chord-ribbon"
                   onMouseEnter={() => setActive({ kind: "ribbon", key: ribbonKey(chord) })}
@@ -130,7 +174,7 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
                 key={ribbonKey(chord)}
                 data-testid="chord-bullet"
                 r={BULLET_RADIUS}
-                fill={colors[chord.source.index]}
+                fill={flowColor(chord)}
                 opacity={Math.min(1, ribbonOpacity(chord) / 0.7) * progress}
               >
                 <animateMotion
@@ -143,6 +187,30 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
             ))}
           </g>
         )}
+        <g aria-hidden="true" pointerEvents="none">
+          {brackets.map((bracket) => {
+            const [x, y] = point((bracket.startAngle + bracket.endAngle) / 2, OUTER_RADIUS + LABEL_SPACE - 14);
+            const limit = SIZE / 2 - 40;
+            return (
+              <Fragment key={bracket.kind}>
+                <path d={bracketPath(bracket.startAngle, bracket.endAngle)} fill={bracket.color} data-testid={`chord-bracket-${bracket.kind}`} />
+                <text
+                  x={Math.max(-limit, Math.min(limit, x))}
+                  y={Math.max(-SIZE / 2 + 12, Math.min(SIZE / 2 - 12, y))}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize={12}
+                  fontWeight={700}
+                  fill={bracket.color}
+                  fillOpacity={progress}
+                  className="lg-chord-bracket-label"
+                >
+                  {bracket.kind === "income" ? t("Income") : t("Costs")}
+                </text>
+              </Fragment>
+            );
+          })}
+        </g>
         {chords.groups.map((group) => {
           const angle = (group.startAngle + group.endAngle) / 2;
           const flip = angle > Math.PI;
@@ -159,7 +227,7 @@ function ChordDiagram({ names, colors, chords, title, onSelect }: ChordDiagramPr
                 <path d={arcPath(group)} fill={colors[group.index]} />,
               )}
               <text
-                transform={`rotate(${(angle * 180) / Math.PI - 90}) translate(${OUTER_RADIUS + 8}) ${flip ? "rotate(180)" : ""}`}
+                transform={`rotate(${(angle * 180) / Math.PI - 90}) translate(${OUTER_RADIUS + LABEL_OFFSET}) ${flip ? "rotate(180)" : ""}`}
                 textAnchor={flip ? "end" : "start"}
                 dominantBaseline="middle"
                 fontSize={11}
@@ -188,6 +256,14 @@ function ChordChart({ billboard, title }: ChordChartProps) {
   const [selected, setSelected] = useState<string | null>(null);
 
   const full = useMemo(() => buildChordMatrix(billboard), [billboard]);
+  const fullColors = useMemo(() => nodeColors(full.kinds), [full]);
+  const totals = useMemo(() => {
+    // Income leaves its category row, costs arrive in their category column.
+    const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+    const income = sum(full.kinds.map((kind, index) => (kind === "income" ? sum(full.matrix[index]) : 0)));
+    const costs = sum(full.kinds.map((kind, index) => (kind === "costs" ? sum(full.matrix.map((row) => row[index])) : 0)));
+    return { income, costs, net: income - costs };
+  }, [full]);
   const signature = `${full.names.join("|")}:${full.matrix.flat().reduce((sum, value) => sum + value, 0)}`;
 
   const model = useMemo(() => {
@@ -197,10 +273,11 @@ function ChordChart({ billboard, title }: ChordChartProps) {
 
     return {
       names: visible.map((index) => full.names[index]),
-      colors: visible.map(color),
+      kinds: visible.map((index) => full.kinds[index]),
+      colors: visible.map((index) => fullColors[index]),
       chords: chordDirected().padAngle(0.04).sortSubgroups((a, b) => b - a)(matrix),
     };
-  }, [full, hidden]);
+  }, [full, fullColors, hidden]);
 
   const details = useMemo(() => {
     const index = selected === null ? -1 : full.names.indexOf(selected);
@@ -222,6 +299,68 @@ function ChordChart({ billboard, title }: ChordChartProps) {
     setHidden((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
   const toggleSelected = (name: string) => setSelected((current) => (current === name ? null : name));
 
+  const renderChip = (index: number) => {
+    const name = full.names[index];
+    const isHidden = hidden.includes(name);
+    const toggleLabel = isHidden ? t("Show {{name}}", { name }) : t("Hide {{name}}", { name });
+    const detailsLabel = t("Details for {{name}}", { name });
+    return (
+      <span key={name} className="lg-chord-chip d-inline-flex align-items-center overflow-hidden" data-hidden={isHidden}>
+        {renderTooltip(
+          toggleLabel,
+          <button
+            type="button"
+            className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
+            aria-label={toggleLabel}
+            aria-pressed={!isHidden}
+            onClick={() => toggleHidden(name)}
+          >
+            <span className="lg-chord-dot d-inline-block flex-shrink-0 rounded-circle" style={{ background: fullColors[index] }} />
+            <span>{name}</span>
+            {isHidden ? <EyeOff size={12} /> : <Eye size={12} />}
+          </button>,
+        )}
+        {renderTooltip(
+          detailsLabel,
+          <button
+            type="button"
+            className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
+            aria-label={detailsLabel}
+            aria-pressed={selected === name}
+            onClick={() => toggleSelected(name)}
+          >
+            <Info size={12} />
+          </button>,
+        )}
+      </span>
+    );
+  };
+
+  const legendGroups = (
+    [
+      { kind: "income", label: t("Income"), color: INCOME_COLOR },
+      { kind: "costs", label: t("Costs"), color: COSTS_COLOR },
+      { kind: "source", label: "", color: undefined },
+    ] as const
+  ).map((group) => ({
+    ...group,
+    indices: full.kinds.flatMap((kind, index) => (kind === group.kind ? [index] : [])),
+  }));
+
+  const summary = (
+    <div className="lg-chord-totals d-flex flex-wrap justify-content-center gap-3 small fw-bold mb-1">
+      <span style={{ color: INCOME_COLOR }}>
+        {t("Income")} + {formatIsk(totals.income)}
+      </span>
+      <span style={{ color: COSTS_COLOR }}>
+        {t("Costs")} − {formatIsk(totals.costs)}
+      </span>
+      <span>
+        {t("Net")} {formatIsk(totals.net)}
+      </span>
+    </div>
+  );
+
   return (
     <>
       {model ? (
@@ -229,55 +368,36 @@ function ChordChart({ billboard, title }: ChordChartProps) {
         <ChordDiagram
           key={signature}
           names={model.names}
+          kinds={model.kinds}
           colors={model.colors}
           chords={model.chords}
           title={title}
+          summary={summary}
           onSelect={(index) => toggleSelected(model.names[index])}
         />
       ) : (
         <p className="text-center text-muted my-5">{t("No flows to display")}</p>
       )}
 
-      <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
-        {full.names.map((name, index) => {
-          const isHidden = hidden.includes(name);
-          const toggleLabel = isHidden ? t("Show {{name}}", { name }) : t("Hide {{name}}", { name });
-          const detailsLabel = t("Details for {{name}}", { name });
-          return (
-            <span key={name} className="lg-chord-chip d-inline-flex align-items-center overflow-hidden" data-hidden={isHidden}>
-              {renderTooltip(
-                toggleLabel,
-                <button
-                  type="button"
-                  className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
-                  aria-label={toggleLabel}
-                  aria-pressed={!isHidden}
-                  onClick={() => toggleHidden(name)}
-                >
-                  <span className="lg-chord-dot d-inline-block flex-shrink-0 rounded-circle" style={{ background: color(index) }} />
-                  <span>{name}</span>
-                  {isHidden ? <EyeOff size={12} /> : <Eye size={12} />}
-                </button>,
+      <div className="mt-3 d-flex flex-column gap-2">
+        {legendGroups.map((group) =>
+          group.indices.length > 0 ? (
+            <div key={group.kind} className="d-flex flex-wrap align-items-center gap-2">
+              {group.label && (
+                <span className="lg-chord-group-label small fw-bold" style={{ color: group.color }}>
+                  {group.label}
+                </span>
               )}
-              {renderTooltip(
-                detailsLabel,
-                <button
-                  type="button"
-                  className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
-                  aria-label={detailsLabel}
-                  aria-pressed={selected === name}
-                  onClick={() => toggleSelected(name)}
-                >
-                  <Info size={12} />
-                </button>,
-              )}
-            </span>
-          );
-        })}
+              {group.indices.map(renderChip)}
+            </div>
+          ) : null,
+        )}
         {hidden.length > 0 && (
-          <Button variant="secondary" size="sm" onClick={() => setHidden([])}>
-            {t("Show All")}
-          </Button>
+          <div>
+            <Button variant="secondary" size="sm" onClick={() => setHidden([])}>
+              {t("Show All")}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -290,7 +410,7 @@ function ChordChart({ billboard, title }: ChordChartProps) {
           <ul className="list-unstyled m-0">
             {details.flows.map((flow) => (
               <li key={`${flow.outgoing}-${flow.other}`} className="d-flex align-items-center gap-2 py-1">
-                <span className="lg-chord-dot d-inline-block flex-shrink-0 rounded-circle" style={{ background: color(flow.other) }} />
+                <span className="lg-chord-dot d-inline-block flex-shrink-0 rounded-circle" style={{ background: fullColors[flow.other] }} />
                 <span className="flex-grow-1">
                   {flow.outgoing ? `→ ${flow.name}` : `← ${flow.name}`}
                 </span>
