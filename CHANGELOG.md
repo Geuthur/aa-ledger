@@ -34,6 +34,7 @@ Section Order:
 
 ### Changed
 
+- Frontend: on screens from 1920px wide the page may use up to 1800px instead of 1280px, and the distribution chart may grow taller
 - Distribution chart: income (Bounty, ESS, Mining, Miscellaneous) flows to the character and is green, costs flow away and are red; brackets, grouped legend and totals with net; the 🏦 symbol is removed from the category names
 - Frontend: aa-geuthur-react 2.0.0
 - CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
