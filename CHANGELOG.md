@@ -34,6 +34,7 @@ Section Order:
 
 ### Changed
 
+- Frontend: on screens from 1920px wide the page may use up to 1800px instead of 1280px, and the distribution chart may grow taller
 - Frontend: aa-geuthur-react 2.0.0
 - CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
 - CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7

@@ -186,3 +186,16 @@
     color: var(--aa-color-blue, rgb(56 189 248)) !important;
     font-weight: 600;
 }
+
+/* ═══ WIDE SCREENS ═════════════════════════════════════════════════════════ */
+
+/* Large monitors (e.g. 4K) may use more width than the 1280px of aa-geuthur-react. */
+@media (width >= 1920px) {
+    .aa-ledger .aa-react.container {
+        max-width: 1800px;
+    }
+
+    .lg-chord-svg {
+        max-height: 600px;
+    }
+}
