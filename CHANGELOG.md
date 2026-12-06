@@ -34,7 +34,7 @@ Section Order:
 
 ### Changed
 
-- Distribution chart: income (Bounty, ESS, Mining, Miscellaneous) flows to the character and is green, costs flow away and are red; brackets, grouped legend and totals with net
+- Distribution chart: income (Bounty, ESS, Mining, Miscellaneous) flows to the character and is green, costs flow away and are red; brackets, grouped legend and totals with net; the 🏦 symbol is removed from the category names
 - Frontend: aa-geuthur-react 2.0.0
 - CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
 - CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7

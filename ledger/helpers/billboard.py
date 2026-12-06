@@ -51,11 +51,11 @@ class BillboardSystem:
         COSTS = "Costs", _("Costs")
         UNKNOWN = "Unknown", _("Unknown")
 
-        BOUNTY_CHART = "Bounty Chart", f"{_('Bounty')} 🏦"
-        ESS_CHART = "ESS Chart", f"{_('ESS')} 🏦"
-        MINING_CHART = "Mining Chart", f"{_('Mining')} 🏦"
-        MISCELLANEOUS_CHART = "Miscellaneous Chart", f"{_('Miscellaneous')} 🏦"
-        COSTS_CHART = "Costs Chart", f"{_('Costs')} 🏦"
+        BOUNTY_CHART = "Bounty Chart", _("Bounty")
+        ESS_CHART = "ESS Chart", _("ESS")
+        MINING_CHART = "Mining Chart", _("Mining")
+        MISCELLANEOUS_CHART = "Miscellaneous Chart", _("Miscellaneous")
+        COSTS_CHART = "Costs Chart", _("Costs")
 
     def _get_formatted_date(self, date: datetime, filters: "DateFilter") -> str:
         """
