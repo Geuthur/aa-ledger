@@ -51,11 +51,11 @@ class BillboardSystem:
         COSTS = "Costs", _("Costs")
         UNKNOWN = "Unknown", _("Unknown")
 
-        BOUNTY_CHART = "Bounty Chart", f"{_('Bounty')} 🏦"
-        ESS_CHART = "ESS Chart", f"{_('ESS')} 🏦"
-        MINING_CHART = "Mining Chart", f"{_('Mining')} 🏦"
-        MISCELLANEOUS_CHART = "Miscellaneous Chart", f"{_('Miscellaneous')} 🏦"
-        COSTS_CHART = "Costs Chart", f"{_('Costs')} 🏦"
+        BOUNTY_CHART = "Bounty Chart", _("Bounty")
+        ESS_CHART = "ESS Chart", _("ESS")
+        MINING_CHART = "Mining Chart", _("Mining")
+        MISCELLANEOUS_CHART = "Miscellaneous Chart", _("Miscellaneous")
+        COSTS_CHART = "Costs Chart", _("Costs")
 
     def _get_formatted_date(self, date: datetime, filters: "DateFilter") -> str:
         """
@@ -118,6 +118,7 @@ class BillboardSystem:
                         "from": name,
                         "to": self.Categories.MINING_CHART.label,
                         "value": abs(mining),
+                        "kind": "income",
                     }
 
                     billboard.series.append(data)
@@ -127,6 +128,7 @@ class BillboardSystem:
                     "from": name,
                     "to": self.Categories.BOUNTY_CHART.label,
                     "value": abs(bounty),
+                    "kind": "income",
                 }
 
                 billboard.series.append(data)
@@ -135,6 +137,7 @@ class BillboardSystem:
                     "from": name,
                     "to": self.Categories.ESS_CHART.label,
                     "value": abs(ess),
+                    "kind": "income",
                 }
 
                 billboard.series.append(data)
@@ -143,6 +146,7 @@ class BillboardSystem:
                     "from": name,
                     "to": self.Categories.MISCELLANEOUS_CHART.label,
                     "value": abs(miscellaneous),
+                    "kind": "income",
                 }
 
                 billboard.series.append(data)
@@ -151,6 +155,7 @@ class BillboardSystem:
                     "from": name,
                     "to": self.Categories.COSTS_CHART.label,
                     "value": abs(costs),
+                    "kind": "costs",
                 }
 
                 billboard.series.append(data)
@@ -191,6 +196,7 @@ class BillboardSystem:
                         "from": "Others",
                         "to": to_category,
                         "value": others_value,
+                        "kind": sorted_entries[0]["kind"],
                     }
                 )
                 new_series.extend(top_entries)

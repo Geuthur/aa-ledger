@@ -28,25 +28,46 @@ export function buildTimelineChart(billboard?: BillboardData | null): ChartModel
   return { categories, series };
 }
 
+export type ChordKind = "income" | "costs" | "source";
+
+export interface ChordModel {
+  names: string[];
+  // Per name: income category, cost category or source (character, corporation, ...).
+  kinds: ChordKind[];
+  matrix: number[][];
+}
+
 /**
  * Chord diagram input: a square matrix where `matrix[from][to]` is the flow value.
- * Rows look like `{from: "Pilot", to: "Bounty", value: 100}`; sources come first, then targets.
+ * Rows look like `{from: "Pilot", to: "Bounty", value: 100, kind: "income"}`.
+ * Income flows from its category to the source, costs flow from the source to their category.
+ * Income categories come first, then the sources, then the cost categories.
  */
-export function buildChordMatrix(billboard?: BillboardData | null): {
-  names: string[];
-  matrix: number[][];
-} {
-  if (!billboard) return { names: [], matrix: [] };
+export function buildChordMatrix(billboard?: BillboardData | null): ChordModel {
+  if (!billboard) return { names: [], kinds: [], matrix: [] };
 
-  const names = [
-    ...new Set([
-      ...billboard.series.map((row) => String(row.from)),
-      ...billboard.series.map((row) => String(row.to)),
-    ]),
+  const rows = billboard.series.map((row) => ({
+    source: String(row.from),
+    category: String(row.to),
+    value: asNumber(row.value),
+    kind: row.kind === "costs" ? ("costs" as const) : ("income" as const),
+  }));
+  const unique = (values: string[]) => [...new Set(values)];
+  const income = unique(rows.filter((row) => row.kind === "income").map((row) => row.category));
+  const costs = unique(rows.filter((row) => row.kind === "costs").map((row) => row.category));
+  const sources = unique(rows.map((row) => row.source));
+
+  const names = [...income, ...sources, ...costs];
+  const kinds: ChordKind[] = [
+    ...income.map(() => "income" as const),
+    ...sources.map(() => "source" as const),
+    ...costs.map(() => "costs" as const),
   ];
   const matrix = names.map(() => names.map(() => 0));
-  for (const row of billboard.series) {
-    matrix[names.indexOf(String(row.from))][names.indexOf(String(row.to))] += asNumber(row.value);
+  for (const row of rows) {
+    const source = sources.indexOf(row.source) + income.length;
+    if (row.kind === "income") matrix[income.indexOf(row.category)][source] += row.value;
+    else matrix[source][income.length + sources.length + costs.indexOf(row.category)] += row.value;
   }
-  return { names, matrix };
+  return { names, kinds, matrix };
 }

@@ -8,9 +8,14 @@ import ChordChart from "@/Components/Ledger/LedgerView/ChordChart";
 const billboard = {
   categories: [],
   series: [
-    { from: "Alice", to: "Bounty", value: 100 },
-    { from: "Bob", to: "ESS", value: 50 },
+    { from: "Alice", to: "Bounty", value: 100, kind: "income" },
+    { from: "Bob", to: "ESS", value: 50, kind: "income" },
   ],
+};
+
+const withCosts = {
+  categories: [],
+  series: [...billboard.series, { from: "Bob", to: "Costs", value: 30, kind: "costs" }],
 };
 
 const mockReducedMotion = (reduced: boolean) => {
@@ -131,7 +136,7 @@ describe("ChordChart", () => {
     fireEvent.mouseOver(first);
 
     // Expected Result
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Alice → Bounty: 100 ISK");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Bounty → Alice: 100 ISK");
   });
 
   it("removes a node and its flows when it is hidden in the legend", () => {
@@ -170,7 +175,7 @@ describe("ChordChart", () => {
 
     // Expected Result
     const details = screen.getByRole("region", { name: "Details for Bounty" });
-    expect(details).toHaveTextContent("← Alice");
+    expect(details).toHaveTextContent("→ Alice");
     expect(details).toHaveTextContent("100 ISK");
     expect(details).toHaveTextContent("100.0%");
   });
@@ -183,6 +188,72 @@ describe("ChordChart", () => {
     fireEvent.click(screen.getByText("Bob", { selector: "text" }).parentElement as Element);
 
     // Expected Result
-    expect(screen.getByRole("region", { name: "Details for Bob" })).toHaveTextContent("→ ESS");
+    expect(screen.getByRole("region", { name: "Details for Bob" })).toHaveTextContent("← ESS");
+  });
+
+  it("lets income flow to the source and costs flow away from it", () => {
+    // Test Data
+    mockReducedMotion(false);
+
+    // Test Action
+    const { container } = render(<ChordChart billboard={withCosts} />);
+
+    // Expected Result
+    const labels = Array.from(container.querySelectorAll("svg text")).map((text) => text.textContent);
+    expect(labels).toEqual(["Income", "Costs", "Bounty", "ESS", "Alice", "Bob", "Costs"]);
+    const bullets = screen.getAllByTestId("chord-bullet");
+    expect(bullets).toHaveLength(3);
+  });
+
+  it("colours income green and costs red", () => {
+    // Test Action
+    const { container } = render(<ChordChart billboard={withCosts} />);
+
+    // Expected Result
+    const fills = ribbons(container).map((ribbon) => ribbon.getAttribute("fill"));
+    expect(fills.filter((fill) => fill === "#e05252")).toHaveLength(1);
+    expect(fills.filter((fill) => fill === "#2e7d32" || fill === "#43a047")).toHaveLength(2);
+    expect(screen.getByTestId("chord-bracket-income")).toHaveAttribute("fill", "#43a047");
+    expect(screen.getByTestId("chord-bracket-costs")).toHaveAttribute("fill", "#e05252");
+  });
+
+  it("shows the totals of income, costs and the net result", () => {
+    // Test Action
+    render(<ChordChart billboard={withCosts} title="Distribution" />);
+
+    // Expected Result
+    expect(screen.getByText("Income + 150 ISK")).toBeInTheDocument();
+    expect(screen.getByText("Costs − 30 ISK")).toBeInTheDocument();
+    expect(screen.getByText("Net 120 ISK")).toBeInTheDocument();
+  });
+
+  it("groups the legend into income, costs and sources", () => {
+    // Test Action
+    render(<ChordChart billboard={withCosts} />);
+
+    // Expected Result
+    const income = screen.getByText("Income", { selector: ".lg-chord-group-label" }).parentElement as HTMLElement;
+    expect(income).toHaveTextContent("Bounty");
+    expect(income).toHaveTextContent("ESS");
+    expect(income).not.toHaveTextContent("Alice");
+    const costs = screen.getByText("Costs", { selector: ".lg-chord-group-label" }).parentElement as HTMLElement;
+    expect(costs).toHaveTextContent("Costs");
+    expect(costs).not.toHaveTextContent("Bounty");
+  });
+
+  it("starts the bullet of an income flow at its category", () => {
+    // Test Data
+    mockReducedMotion(false);
+    const { container } = render(<ChordChart billboard={billboard} />);
+    const [ribbon] = ribbons(container);
+    const [bullet] = screen.getAllByTestId("chord-bullet");
+
+    // Test Action
+    const start = bullet.querySelector("animateMotion")?.getAttribute("path")?.match(/^M(-?[\d.]+),(-?[\d.]+)/);
+
+    // Expected Result
+    // Bounty is the first node, so its arc and the bullet start on the right half of the circle.
+    expect(Number(start?.[1])).toBeGreaterThan(0);
+    expect(ribbon.getAttribute("fill")).toBe("#2e7d32");
   });
 });

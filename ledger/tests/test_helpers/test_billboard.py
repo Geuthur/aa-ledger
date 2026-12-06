@@ -74,3 +74,35 @@ class TestBillboardSystemCreateBillboards(AuthTestCase):
         # Expected Result
         self.assertIsNone(xy_chart)
         self.assertIsNone(chord_chart)
+
+    def test_create_chord_billboard_should_mark_income_and_costs(self):
+        # Test Action
+        chord = BillboardSystem().create_chord_billboard(self.ledger_list)
+
+        # Expected Result
+        kinds = {str(row["to"]): row["kind"] for row in chord.series}
+        self.assertEqual(
+            kinds,
+            {
+                str(BillboardSystem.Categories.BOUNTY_CHART.label): "income",
+                str(BillboardSystem.Categories.ESS_CHART.label): "income",
+                str(BillboardSystem.Categories.MISCELLANEOUS_CHART.label): "income",
+                str(BillboardSystem.Categories.COSTS_CHART.label): "costs",
+            },
+        )
+
+    def test_chord_handle_overflow_should_keep_kind_for_others(self):
+        # Test Data
+        chord = BillboardSystem().create_chord_billboard(self.ledger_list)
+        chord.series = [
+            {"from": f"Pilot {i}", "to": "Costs", "value": i, "kind": "costs"}
+            for i in range(30)
+        ]
+
+        # Test Action
+        BillboardSystem().chord_handle_overflow(chord)
+
+        # Expected Result
+        others = [row for row in chord.series if row["from"] == "Others"]
+        self.assertEqual(len(others), 1)
+        self.assertEqual(others[0]["kind"], "costs")
