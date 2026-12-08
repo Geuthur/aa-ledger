@@ -34,6 +34,7 @@ Section Order:
 
 ### Changed
 
+- Requires Alliance Auth 5.5 or newer and django-eveonline-sde 2.0 or newer
 - README: new layout with feature table, screenshot grid, step-by-step installation, permission and settings tables with current defaults and an update guide; translation details for developers moved to CONTRIBUTING.md
 - Frontend: on screens from 1920px wide the page may use up to 1800px instead of 1280px, and the distribution chart may grow taller
 - Distribution chart: income (Bounty, ESS, Mining, Miscellaneous) flows to the character and is green, costs flow away and are red; brackets, grouped legend and totals with net; the 🏦 symbol is removed from the category names
