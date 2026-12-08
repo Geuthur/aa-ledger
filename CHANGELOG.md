@@ -34,6 +34,7 @@ Section Order:
 
 ### Changed
 
+- Requires Alliance Auth 5.5 or newer and django-eveonline-sde 2.0 or newer
 - README: new layout with feature table, screenshot grid, step-by-step installation, permission and settings tables with current defaults and an update guide; translation details for developers moved to CONTRIBUTING.md
 - README: `migrate` names the app (`migrate ledger`, `migrate eve_sde`) instead of running all migrations
 - Frontend: on screens from 1920px wide the page may use up to 1800px instead of 1280px, and the distribution chart may grow taller
