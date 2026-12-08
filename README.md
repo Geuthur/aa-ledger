@@ -107,7 +107,8 @@ if "eve_sde" in INSTALLED_APPS:
 ### 4. Migrate, load the SDE and collect static files
 
 ```shell
-python manage.py migrate
+python manage.py migrate eve_sde   # skip if already migrated
+python manage.py migrate ledger
 python manage.py esde_load_sde   # once, skip if already loaded
 python manage.py collectstatic --noinput
 ```
@@ -192,7 +193,7 @@ LEDGER_STALE_TYPES = {
 
 ```shell
 pip install -U aa-ledger
-python manage.py migrate
+python manage.py migrate ledger
 python manage.py collectstatic --noinput
 ```
 
