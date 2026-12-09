@@ -4,12 +4,11 @@
 from celery import Task, shared_task
 
 # Django
-from django.contrib.auth.models import User
 from django.db.models import Min
 from django.utils.translation import gettext_lazy as _
 
 # Alliance Auth
-from allianceauth.authentication.models import CharacterOwnership
+from allianceauth.authentication.models import CharacterOwnership, User
 from allianceauth.services.tasks import QueueOnce
 
 # AA Ledger
