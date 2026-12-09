@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-ledger/\n"
-"POT-Creation-Date: 2026-11-24 13:00+0100\n"
+"POT-Creation-Date: 2026-12-09 13:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,23 +214,25 @@ msgstr ""
 msgid "Notification toggled successfully."
 msgstr ""
 
-#: ledger/helpers/billboard.py:47 ledger/helpers/ref_type.py:184
+#: ledger/helpers/billboard.py:47 ledger/helpers/billboard.py:54
+#: ledger/helpers/ref_type.py:184
 msgid "Bounty"
 msgstr ""
 
-#: ledger/helpers/billboard.py:48 ledger/helpers/ref_type.py:185
+#: ledger/helpers/billboard.py:48 ledger/helpers/billboard.py:55
+#: ledger/helpers/ref_type.py:185
 msgid "ESS"
 msgstr ""
 
-#: ledger/helpers/billboard.py:49
+#: ledger/helpers/billboard.py:49 ledger/helpers/billboard.py:56
 msgid "Mining"
 msgstr ""
 
-#: ledger/helpers/billboard.py:50
+#: ledger/helpers/billboard.py:50 ledger/helpers/billboard.py:57
 msgid "Miscellaneous"
 msgstr ""
 
-#: ledger/helpers/billboard.py:51
+#: ledger/helpers/billboard.py:51 ledger/helpers/billboard.py:58
 msgid "Costs"
 msgstr ""
 
@@ -417,12 +419,12 @@ msgstr ""
 msgid "Number of pins on the planet"
 msgstr ""
 
-#: ledger/tasks.py:82
+#: ledger/tasks.py:81
 #, python-format
 msgid "%(charname)s on %(planetname)s"
 msgstr ""
 
-#: ledger/tasks.py:97
+#: ledger/tasks.py:96
 msgid "Planetary Extractor Heads Expired"
 msgstr ""
 
