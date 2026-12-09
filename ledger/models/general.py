@@ -6,13 +6,13 @@ General Model
 import datetime
 
 # Django
-from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 # Alliance Auth
+from allianceauth.authentication.models import User
 from allianceauth.eveonline.models import (
     EveAllianceInfo,
     EveCharacter,

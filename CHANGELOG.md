@@ -34,6 +34,7 @@ Section Order:
 
 ### Changed
 
+- `User` comes from Alliance Auth (`allianceauth.authentication.models`) instead of Django; migration `0012_usersettings_user_aa_proxy` points `UserSettings.user` to it (no database change)
 - Requires Alliance Auth 5.5 or newer and django-eveonline-sde 2.0 or newer
 - README: new layout with feature table, screenshot grid, step-by-step installation, permission and settings tables with current defaults and an update guide; translation details for developers moved to CONTRIBUTING.md
 - README: `migrate` names the app (`migrate ledger`, `migrate eve_sde`) instead of running all migrations
