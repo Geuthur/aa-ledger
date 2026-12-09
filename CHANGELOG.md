@@ -28,23 +28,17 @@ Section Order:
 
 <!-- Your changes go here -->
 
-### Added
-
-- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
-
-### Fixed
-
-- [FIX] Log entries show the calling module again (e.g. `ledger.tasks`) instead of `ledger.providers` for every message: `AppLogger` names each entry after the module it comes from
-
 ## [5.1.0] - 2026-12-09
 
 ### Added
 
 - CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
+- Test: the English translation template must not contain `_plural` keys or a plain key next to its `_one`/`_other` forms (Weblate reports them as duplicate strings)
 
 ### Fixed
 
 - Security (dev only): `i18next-scanner` uses the app's i18next through `overrides` instead of its bundled i18next 23 (GHSA-6jcc-5g8w-32mx); new plural keys get `_one`/`_other` instead of `_plural`; minimatch 11.0.10 (GHSA-3924-r96c-gp9w)
+- Log entries show the calling module again (e.g. `ledger.tasks`) instead of `ledger.providers` for every message: `AppLogger` names each entry after the module it comes from
 
 ### Changed
 
