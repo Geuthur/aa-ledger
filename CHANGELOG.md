@@ -28,6 +28,12 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.1.0] - 2026-12-09
+
+### Added
+
+- CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
+
 ### Fixed
 
 - Security (dev only): `i18next-scanner` uses the app's i18next through `overrides` instead of its bundled i18next 23 (GHSA-6jcc-5g8w-32mx); new plural keys get `_one`/`_other` instead of `_plural`; minimatch 11.0.10 (GHSA-3924-r96c-gp9w)
@@ -35,17 +41,13 @@ Section Order:
 ### Changed
 
 - `User` comes from Alliance Auth (`allianceauth.authentication.models`) instead of Django; migration `0012_usersettings_user_aa_proxy` points `UserSettings.user` to it (no database change)
-- Requires Alliance Auth 5.5 or newer and django-eveonline-sde 2.0 or newer
-- README: new layout with feature table, screenshot grid, step-by-step installation, permission and settings tables with current defaults and an update guide; translation details for developers moved to CONTRIBUTING.md
-- README: `migrate` names the app (`migrate ledger`, `migrate eve_sde`) instead of running all migrations
+- Requires Alliance Auth 5.5 or newer, django-eveonline-sde 2.0 or newer and Python 3.12 or newer
+- README: new layout with feature table, screenshot grid, step-by-step installation, permission and settings tables and an update guide; `migrate` names the app (`migrate ledger`, `migrate eve_sde`); translation details moved to CONTRIBUTING.md
 - Frontend: on screens from 1920px wide the page may use up to 1800px instead of 1280px, and the distribution chart may grow taller
 - Distribution chart: income (Bounty, ESS, Mining, Miscellaneous) flows to the character and is green, costs flow away and are red; brackets, grouped legend and totals with net; the 🏦 symbol is removed from the category names
 - Frontend: aa-geuthur-react 2.0.0
-- CI: checks run only on pull requests and pushes to `master`; the separate PyPI build test workflow is removed, `release.yml` builds the package on release
-- CI: Python tests run on 3.12 to 3.14 (3.10 and 3.11 dropped) and also against MySQL 9.7
-- Requires Python 3.12 or newer
-- pre-commit targets Python 3.12 (pyupgrade, black, blacken-docs, pylint), `tox.ini` no longer lists Python 3.11
-- CI: non-blocking job "AA Migration" upgrades a MariaDB database from Alliance Auth 5 to Alliance Auth 6 and checks that the data is kept (`.github/scripts/aa6-migration-check.sh`, app-specific `aa6_migration_check.py`)
+- CI: checks run only on pull requests and pushes to `master`, the PyPI build test workflow is removed; Python tests run on 3.12 to 3.14 and also against MySQL 9.7
+- pre-commit and `tox.ini` target Python 3.12
 
 ## [5.0.0] - 2026-11-24
 
@@ -1725,5 +1727,6 @@ https://github.com/geuthur/aa-ledger/compare/v0.4.0...v0.4.1
 [4.0.3]: https://github.com/Geuthur/aa-ledger/compare/v4.0.2...v4.0.3 "v4.0.3"
 [4.1.0]: https://github.com/Geuthur/aa-ledger/compare/v4.0.3...v4.1.0 "v4.1.0"
 [5.0.0]: https://github.com/Geuthur/aa-ledger/compare/v4.1.0...v5.0.0 "v5.0.0"
-[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.0.0...HEAD "In Development"
+[5.1.0]: https://github.com/Geuthur/aa-ledger/compare/v5.0.0...v5.1.0 "v5.1.0"
+[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.1.0...HEAD "In Development"
 [report any issues]: https://github.com/Geuthur/aa-ledger/issues "report any issues"
