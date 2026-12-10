@@ -289,5 +289,7 @@
   "Planet": "Planet",
   "Pins": "Pins",
   "Ledger": "Ledger",
-  "Show totals row": "Summenzeile anzeigen"
+  "Show totals row": "Summenzeile anzeigen",
+  "Income": "Einnahmen",
+  "Net": "Netto"
 }
