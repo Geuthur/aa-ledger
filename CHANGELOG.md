@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- Menu: users with access but without a main character no longer get an error page (500) on every page
+
 ## [5.1.0] - 2026-12-09
 
 ### Added

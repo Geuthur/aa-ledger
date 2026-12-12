@@ -2,7 +2,11 @@
 from unittest.mock import MagicMock
 
 # Django
+from django.test import RequestFactory
 from django.urls import reverse
+
+# Alliance Auth (External Libs)
+from evesde_factory.allianceauth import UserFactory
 
 # AA Ledger
 from ledger.auth_hooks import LedgerMenuItem, register_charlink_hook
@@ -64,6 +68,23 @@ class TestAuthHooks(AuthTestCase):
             "",
             "Expected render method to return an empty string for users without permission",
         )
+
+    def test_render_user_without_main_character(self):
+        """
+        Test that the menu renders for a user with permission but without a main character.
+
+        The menu is rendered on every page (also on the error page), so it must not raise.
+        """
+        # Test Data
+        user = UserFactory(permissions=["ledger.basic_access"])
+        request = RequestFactory().get(reverse("ledger:index"))
+        request.user = user
+
+        # Test Action
+        result = LedgerMenuItem().render(request)
+
+        # Expected Result
+        self.assertIn(reverse("ledger:index"), result)
 
     def test_register_charlink_hook(self):
         """
