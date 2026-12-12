@@ -87,8 +87,9 @@ class CharacterAuditQuerySet(models.QuerySet["CharacterAuditContext"]):
 
     def annotate_total_update_status_user(self, user):
         """Get the total update status for the given user."""
-        char = user.profile.main_character
-        assert char
+        if not user.profile.main_character:
+            logger.debug("User %s has no main character. Nothing visible.", user)
+            return self.none().annotate_total_update_status()
 
         query = models.Q(eve_character__character_ownership__user=user)
 

@@ -1,4 +1,5 @@
 # Django
+from django.db.models import Sum
 from django.test import TestCase
 from django.utils import timezone
 
@@ -7,6 +8,7 @@ from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import Token
 
 # Alliance Auth (External Libs)
+from evesde_factory.allianceauth import UserFactory
 from evesde_factory.utils import add_new_token
 
 # AA Ledger
@@ -320,3 +322,17 @@ class TestCharacterAnnotateTotalUpdateStatus(AuthTestCase):
 
         # Expected Result
         self.assertEqual(obj.total_update_status, UpdateStatus.ERROR)
+
+    def test_annotate_total_update_status_user_without_main_character(self):
+        """A user without a main character gets an empty result instead of an error."""
+        # Test Data
+        user = UserFactory(permissions=["ledger.basic_access"])
+
+        # Test Action
+        result = CharacterOwner.objects.annotate_total_update_status_user(user=user)
+
+        # Expected Result
+        self.assertEqual(result.count(), 0)
+        self.assertIsNone(
+            result.aggregate(total_failed=Sum("num_sections_failed"))["total_failed"]
+        )
