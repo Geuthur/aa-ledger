@@ -28,6 +28,10 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- Charlink: adding a corporation or checking an added character failed with `FieldError` (wrong model field names)
+
 ## [5.1.1] - 2026-12-13
 
 ### Fixed

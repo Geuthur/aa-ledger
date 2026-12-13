@@ -47,7 +47,7 @@ def _add_character_corp(request, token):
         },
     )
     corp = CorporationOwner.objects.update_or_create(
-        corporation=eve_corp,
+        eve_corporation=eve_corp,
         defaults={
             "corporation_name": eve_corp.corporation_name,
         },
@@ -62,7 +62,7 @@ def _check_perms_corp(user: User):
 
 
 def _is_character_added_charaudit(character: EveCharacter):
-    return CharacterOwner.objects.filter(character=character).exists()
+    return CharacterOwner.objects.filter(eve_character=character).exists()
 
 
 def _is_character_added_corp(character: EveCharacter):
