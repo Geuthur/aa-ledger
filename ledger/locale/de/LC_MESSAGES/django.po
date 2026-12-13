@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: AA Ledger\n"
-"Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/alliance-auth/aa-"
+"Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
 "ledger/\n"
 "POT-Creation-Date: 2026-12-13 13:32+0100\n"
 "PO-Revision-Date: 2026-11-23 12:03+0000\n"
