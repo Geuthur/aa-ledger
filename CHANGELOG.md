@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.1.1] - 2026-12-13
+
 ### Fixed
 
 - Menu: users with access but without a main character no longer get an error page (500) on every page
@@ -1734,5 +1736,6 @@ https://github.com/geuthur/aa-ledger/compare/v0.4.0...v0.4.1
 [4.1.0]: https://github.com/Geuthur/aa-ledger/compare/v4.0.3...v4.1.0 "v4.1.0"
 [5.0.0]: https://github.com/Geuthur/aa-ledger/compare/v4.1.0...v5.0.0 "v5.0.0"
 [5.1.0]: https://github.com/Geuthur/aa-ledger/compare/v5.0.0...v5.1.0 "v5.1.0"
-[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.1.0...HEAD "In Development"
+[5.1.1]: https://github.com/Geuthur/aa-ledger/compare/v5.1.0...v5.1.1 "v5.1.1"
+[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.1.1...HEAD "In Development"
 [report any issues]: https://github.com/Geuthur/aa-ledger/issues "report any issues"
