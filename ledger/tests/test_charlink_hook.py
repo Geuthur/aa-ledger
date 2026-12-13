@@ -7,6 +7,7 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 # AA Ledger
+from ledger.models import CharacterOwner, CorporationOwner
 from ledger.tests import AuthTestCase
 from ledger.tests.testdata.factory import UserMainFactory
 
@@ -91,3 +92,61 @@ class TestCharlinkHookAccess(AuthTestCase):
         # Test Action and Expected Result
         self.assertTrue(self.character_import.check_permissions(self.user))
         self.assertFalse(self.character_import.check_permissions(self.user_manage_only))
+
+
+class TestCharlinkHookAddCharacter(AuthTestCase):
+    """The imports create the owners with the real model fields."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        with patch.dict(sys.modules, _charlink_stub()):
+            sys.modules.pop(MODULE_PATH, None)
+            cls.hook = importlib.import_module(MODULE_PATH)
+        cls.addClassCleanup(sys.modules.pop, MODULE_PATH, None)
+        imports = {
+            login_import.unique_id: login_import
+            for login_import in cls.hook.app_import.imports
+        }
+        cls.character_import = imports["default"]
+        cls.corporation_import = imports["corpaudit"]
+        cls.character = cls.user.profile.main_character
+        cls.token = SimpleNamespace(
+            character_id=cls.character.character_id,
+            character_name=cls.character.character_name,
+        )
+
+    @patch(MODULE_PATH + ".update_corporation")
+    def test_corporation_import_should_add_corporation_owner(self, mock_update):
+        # Test Data
+        request = SimpleNamespace(user=self.user)
+        self.assertFalse(self.corporation_import.is_character_added(self.character))
+
+        # Test Action
+        self.corporation_import.add_character(request, self.token)
+        self.corporation_import.add_character(request, self.token)
+
+        # Expected Result
+        owners = CorporationOwner.objects.filter(
+            eve_corporation__corporation_id=self.character.corporation_id
+        )
+        self.assertEqual(owners.count(), 1)
+        self.assertTrue(self.corporation_import.is_character_added(self.character))
+        self.assertEqual(mock_update.apply_async.call_count, 2)
+
+    @patch(MODULE_PATH + ".update_character")
+    def test_character_import_should_add_character_owner(self, mock_update):
+        # Test Data
+        request = SimpleNamespace(user=self.user)
+        self.assertFalse(self.character_import.is_character_added(self.character))
+
+        # Test Action
+        self.character_import.add_character(request, self.token)
+        self.character_import.add_character(request, self.token)
+
+        # Expected Result
+        self.assertEqual(
+            CharacterOwner.objects.filter(eve_character=self.character).count(), 1
+        )
+        self.assertTrue(self.character_import.is_character_added(self.character))
+        self.assertEqual(mock_update.apply_async.call_count, 2)
