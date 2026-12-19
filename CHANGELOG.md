@@ -30,12 +30,14 @@ Section Order:
 
 ### Fixed
 
+- Milestone and Project Discovery rewards and `contract_brokers_fee_corp` were listed as Undefined
 - [FIX] Weblate project slug in `.make/config.ini` is `allianceauth` (was `alliance-auth`), so `Report-Msgid-Bugs-To` in the translation files points to the right Weblate page
 
 ### Changed
 
 - ESI compatibility date to `2026-11-19`, wallet journals with `campaign_objective_isk_reward_tax` no longer fail validation
 - Ref types updated to ESI: security taxes, achievement milestone rewards and campaign objective rewards added
+- Ref type categories: every ref type has a category, new categories Player Trading, Project Discovery, War, CONCORD & Fines, HyperNet & Duels, Store & Cosmetics
 
 ## [5.1.2] - 2026-12-13
 

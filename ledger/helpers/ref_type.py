@@ -188,7 +188,11 @@ class JournalRefType(enum.Enum):
 
 
 class RefTypeManager:
-    """Categories for wallet journal reference types."""
+    """Categories for wallet journal reference types.
+
+    Every ref type belongs to exactly one category, grouped by the activity in game.
+    Taxes and fees count to the activity that causes them.
+    """
 
     class CategoryChoice(models.TextChoices):
         BOUNTY = "BOUNTY", _("Bounty")
@@ -196,40 +200,44 @@ class RefTypeManager:
         ASSETS = "ASSETS", _("Assets")
         CONTRACT = "CONTRACT", _("Contract")
         CORPORATION_ADMINISTRATION = "CORPORATION_ADMINISTRATION", _(
-            "Corporation Administration"
+            "Corporation & Alliance"
         )
-        CORPORATION_CONTRACT = "CORPORATION_CONTRACT", _("Corporation Contract")
         CORPORATION_WITHDRAWAL = "CORPORATION_WITHDRAWAL", _("Corporation Withdrawal")
-        DAILY_GOAL_REWARD = "DAILY_GOAL_REWARD", _("Daily Goal Reward")
+        COSMETIC = "COSMETIC", _("Store & Cosmetics")
+        DAILY_GOAL_REWARD = "DAILY_GOAL_REWARD", _("Goals & Achievements")
         DONATION = "DONATION", _("Donation")
-        FREELANCE_JOBS = "FREELANCE_JOBS", _("Freelance Jobs")
-        INCURSION = "INCURSION", _("Incursion")
+        ENTERTAINMENT = "ENTERTAINMENT", _("HyperNet & Duels")
+        FINES = "FINES", _("CONCORD & Fines")
+        FREELANCE_JOBS = "FREELANCE_JOBS", _("Corporation Projects & Freelance")
+        INCURSION = "INCURSION", _("Incursion & Insurgency")
         INSURANCE = "INSURANCE", _("Insurance")
         LP = "LP", _("LP Store")
         MARKET = "MARKET", _("Market")
-        MISSION_REWARD = "MISSION_REWARD", _("Mission Reward")
+        MISSION_REWARD = "MISSION_REWARD", _("Missions")
         PLANETARY = "PLANETARY", _("Planetary Interaction")
-        PRODUCTION = "PRODUCTION", _("Production")
-        SKILL = "SKILL", _("Skill Training")
-        STRUCTURE_RENTAL = "STRUCTURE_RENTAL", _("Structure Rental")
-        TRAVELING = "TRAVELING", _("Traveling Fees")
+        PLAYER_TRADING = "PLAYER_TRADING", _("Player Trading")
+        PRODUCTION = "PRODUCTION", _("Industry")
+        PROJECT_DISCOVERY = "PROJECT_DISCOVERY", _("Project Discovery")
+        SKILL = "SKILL", _("Skills")
+        STRUCTURE_RENTAL = "STRUCTURE_RENTAL", _("Structures & Sovereignty")
+        TRAVELING = "TRAVELING", _("Traveling & Clones")
+        WAR = "WAR", _("War")
         UNDEFINED = "UNDEFINED", _("Undefined")
 
-    # Assets/Items
     ASSETS = [
         JournalRefType.REPAIR_BILL.name.lower(),
         JournalRefType.ASSET_SAFETY_RECOVERY_TAX.name.lower(),
-        JournalRefType.REPROCESSING_TAX.name.lower(),
         JournalRefType.ITEM_TRADER_PAYMENT.name.lower(),
     ]
 
-    # PVE Income
     BOUNTY_PRIZES = [
         JournalRefType.BOUNTY.name.lower(),
         JournalRefType.BOUNTY_PRIZE.name.lower(),
         JournalRefType.BOUNTY_PRIZES.name.lower(),
         JournalRefType.BOUNTY_REIMBURSEMENT.name.lower(),
         JournalRefType.BOUNTY_SURCHARGE.name.lower(),
+        JournalRefType.BOUNTY_PRIZE_CORPORATION_TAX.name.lower(),
+        JournalRefType.NPC_BOUNTY_SECURITY_TAX.name.lower(),
     ]
 
     CONTRACT = [
@@ -248,6 +256,8 @@ class RefTypeManager:
         JournalRefType.CONTRACT_DEPOSIT_SALES_TAX.name.lower(),
         JournalRefType.CONTRACT_AUCTION_BID_CORP.name.lower(),
         JournalRefType.CONTRACT_COLLATERAL_DEPOSITED_CORP.name.lower(),
+        JournalRefType.CONTRACT_PRICE_PAYMENT_CORP.name.lower(),
+        JournalRefType.CONTRACT_BROKERS_FEE_CORP.name.lower(),
         JournalRefType.CONTRACT_DEPOSIT_CORP.name.lower(),
         JournalRefType.CONTRACT_DEPOSIT_REFUND.name.lower(),
         JournalRefType.CONTRACT_REWARD_DEPOSITED.name.lower(),
@@ -261,31 +271,78 @@ class RefTypeManager:
         JournalRefType.CORPORATION_LOGO_CHANGE_COST.name.lower(),
         JournalRefType.CORPORATION_BULK_PAYMENT.name.lower(),
         JournalRefType.ADVERTISEMENT_LISTING_FEE.name.lower(),
+        JournalRefType.CORPORATION_PAYMENT.name.lower(),
+        JournalRefType.CORPORATION_LIQUIDATION.name.lower(),
+        JournalRefType.SHARES.name.lower(),
+        JournalRefType.MEDAL_CREATION.name.lower(),
+        JournalRefType.MEDAL_ISSUED.name.lower(),
+        JournalRefType.ALLIANCE_REGISTRATION_FEE.name.lower(),
+        JournalRefType.ALLIANCE_MAINTAINANCE_FEE.name.lower(),
     ]
 
-    CORPORATION_CONTRACT = [
-        JournalRefType.CONTRACT_PRICE_PAYMENT_CORP.name.lower(),
-    ]
-
-    CORPORATION_DONATION = [
+    CORPORATION_WITHDRAWAL = [
         JournalRefType.CORPORATION_ACCOUNT_WITHDRAWAL.name.lower(),
+    ]
+
+    COSMETIC = [
+        JournalRefType.COSMETIC_MARKET_COMPONENT_ITEM_PURCHASE.name.lower(),
+        JournalRefType.COSMETIC_MARKET_SKIN_SALE_BROKER_FEE.name.lower(),
+        JournalRefType.COSMETIC_MARKET_SKIN_PURCHASE.name.lower(),
+        JournalRefType.COSMETIC_MARKET_SKIN_SALE.name.lower(),
+        JournalRefType.COSMETIC_MARKET_SKIN_SALE_TAX.name.lower(),
+        JournalRefType.COSMETIC_MARKET_SKIN_TRANSACTION.name.lower(),
+        JournalRefType.DNA_MODIFICATION_FEE.name.lower(),
+        JournalRefType.STORE_PURCHASE.name.lower(),
+        JournalRefType.STORE_PURCHASE_REFUND.name.lower(),
+        JournalRefType.EXTERNAL_TRADE_FREEZE.name.lower(),
+        JournalRefType.EXTERNAL_TRADE_THAW.name.lower(),
+        JournalRefType.EXTERNAL_TRADE_DELIVERY.name.lower(),
+        JournalRefType.REDEEMED_ISK_TOKEN.name.lower(),
+        JournalRefType.GM_PLEX_FEE_REFUND.name.lower(),
+        JournalRefType.GM_CASH_TRANSFER.name.lower(),
     ]
 
     DAILY_GOAL_REWARD = [
         JournalRefType.DAILY_GOAL_PAYOUTS.name.lower(),
+        JournalRefType.DAILY_GOAL_PAYOUTS_TAX.name.lower(),
         JournalRefType.DAILY_CHALLENGE_REWARD.name.lower(),
         JournalRefType.SEASON_CHALLENGE_REWARD.name.lower(),
         JournalRefType.OPPORTUNITY_REWARD.name.lower(),
         JournalRefType.AIR_CAREER_PROGRAM_REWARD.name.lower(),
+        JournalRefType.ACHIEVEMENT_MILESTONE_REWARD.name.lower(),
+        JournalRefType.ACHIEVEMENT_CATEGORY_MILESTONE_REWARD.name.lower(),
+        JournalRefType.CAMPAIGN_OBJECTIVE_ISK_REWARD.name.lower(),
+        JournalRefType.CAMPAIGN_OBJECTIVE_ISK_REWARD_TAX.name.lower(),
+        JournalRefType.MILESTONE_REWARD_PAYMENT.name.lower(),
+        JournalRefType.OPERATION_BONUS.name.lower(),
     ]
 
     DONATION = [
         JournalRefType.PLAYER_DONATION.name.lower(),
         JournalRefType.AGENT_DONATION.name.lower(),
+        JournalRefType.INHERITANCE.name.lower(),
+    ]
+
+    ENTERTAINMENT = [
+        JournalRefType.FLUX_TICKET_SALE.name.lower(),
+        JournalRefType.FLUX_PAYOUT.name.lower(),
+        JournalRefType.FLUX_TAX.name.lower(),
+        JournalRefType.FLUX_TICKET_REPAYMENT.name.lower(),
+        JournalRefType.DUEL_WAGER_ESCROW.name.lower(),
+        JournalRefType.DUEL_WAGER_PAYMENT.name.lower(),
+        JournalRefType.DUEL_WAGER_REFUND.name.lower(),
     ]
 
     ESS_TRANSFER = [
         JournalRefType.ESS_ESCROW_TRANSFER.name.lower(),
+    ]
+
+    FINES = [
+        JournalRefType.CONTRABAND_FINE.name.lower(),
+        JournalRefType.SECURITY_PROCESSING_FEE.name.lower(),
+        JournalRefType.RELEASE_OF_IMPOUNDED_PROPERTY.name.lower(),
+        JournalRefType.CSPA.name.lower(),
+        JournalRefType.CSPAOFFLINEREFUND.name.lower(),
     ]
 
     FREELANCE_JOBS = [
@@ -295,13 +352,15 @@ class RefTypeManager:
         JournalRefType.FREELANCE_JOBS_REWARD.name.lower(),
         JournalRefType.FREELANCE_JOBS_ESCROW_REFUND.name.lower(),
         JournalRefType.FREELANCE_JOBS_REWARD_CORPORATION_TAX.name.lower(),
+        JournalRefType.PROJECT_PAYOUTS.name.lower(),
     ]
 
     INCURSION = [
+        JournalRefType.CORPORATE_REWARD_PAYOUT.name.lower(),
+        JournalRefType.CORPORATE_REWARD_TAX.name.lower(),
         JournalRefType.RESOURCE_WARS_REWARD.name.lower(),
         JournalRefType.INSURGENCY_CORRUPTION_CONTRIBUTION_REWARD.name.lower(),
         JournalRefType.INSURGENCY_SUPPRESSION_CONTRIBUTION_REWARD.name.lower(),
-        JournalRefType.CORPORATE_REWARD_PAYOUT.name.lower(),
     ]
 
     INSURANCE = [
@@ -319,26 +378,38 @@ class RefTypeManager:
         JournalRefType.TRANSACTION_TAX.name.lower(),
         JournalRefType.MARKET_FINE_PAID.name.lower(),
         JournalRefType.MARKET_PROVIDER_TAX.name.lower(),
-    ]
-
-    MILESTONE_REWARD = [
-        JournalRefType.MILESTONE_REWARD_PAYMENT.name.lower(),
-        JournalRefType.PROJECT_DISCOVERY_REWARD.name.lower(),
-        JournalRefType.PROJECT_PAYOUTS.name.lower(),
+        JournalRefType.MARKET_SECURITY_TAX.name.lower(),
     ]
 
     MISSION_REWARD = [
         JournalRefType.MISSION_REWARD.name.lower(),
         JournalRefType.MISSION_COMPLETION.name.lower(),
+        JournalRefType.MISSION_COST.name.lower(),
+        JournalRefType.MISSION_EXPIRATION.name.lower(),
+        JournalRefType.COURIER_MISSION_ESCROW.name.lower(),
         JournalRefType.AGENT_MISSION_REWARD.name.lower(),
         JournalRefType.AGENT_MISSION_TIME_BONUS_REWARD.name.lower(),
         JournalRefType.AGENTS_PREWARD.name.lower(),
+        JournalRefType.AGENT_MISSION_REWARD_CORPORATION_TAX.name.lower(),
+        JournalRefType.AGENT_MISSION_TIME_BONUS_REWARD_CORPORATION_TAX.name.lower(),
+        JournalRefType.AGENT_MISSION_SECURITY_TAX.name.lower(),
+        JournalRefType.AGENT_MISSION_COLLATERAL_PAID.name.lower(),
+        JournalRefType.AGENT_MISSION_COLLATERAL_REFUNDED.name.lower(),
+        JournalRefType.AGENT_LOCATION_SERVICES.name.lower(),
+        JournalRefType.AGENT_SECURITY_SERVICES.name.lower(),
+        JournalRefType.AGENT_SERVICES_RENDERED.name.lower(),
+        JournalRefType.AGENT_MISCELLANEOUS.name.lower(),
     ]
 
     PLANETARY = [
         JournalRefType.PLANETARY_IMPORT_TAX.name.lower(),
         JournalRefType.PLANETARY_EXPORT_TAX.name.lower(),
         JournalRefType.PLANETARY_CONSTRUCTION.name.lower(),
+        JournalRefType.SKYHOOK_CLAIM_FEE.name.lower(),
+    ]
+
+    PLAYER_TRADING = [
+        JournalRefType.PLAYER_TRADING.name.lower(),
     ]
 
     PRODUCTION = [
@@ -348,8 +419,20 @@ class RefTypeManager:
         JournalRefType.RESEARCHING_MATERIAL_PRODUCTIVITY.name.lower(),
         JournalRefType.COPYING.name.lower(),
         JournalRefType.REVERSE_ENGINEERING.name.lower(),
-        JournalRefType.INDUSTRY_JOB_TAX.name.lower(),
         JournalRefType.REACTION.name.lower(),
+        JournalRefType.INDUSTRY_JOB_TAX.name.lower(),
+        JournalRefType.INDUSTRY_SECURITY_TAX.name.lower(),
+        JournalRefType.REPROCESSING_TAX.name.lower(),
+    ]
+
+    PROJECT_DISCOVERY = [
+        JournalRefType.PROJECT_DISCOVERY_REWARD.name.lower(),
+        JournalRefType.PROJECT_DISCOVERY_TAX.name.lower(),
+    ]
+
+    SKILL = [
+        JournalRefType.SKILL_PURCHASE.name.lower(),
+        JournalRefType.DATACORE_FEE.name.lower(),
     ]
 
     STRUCTURE_RENTAL = [
@@ -357,11 +440,8 @@ class RefTypeManager:
         JournalRefType.FACTORY_SLOT_RENTAL_FEE.name.lower(),
         JournalRefType.SOVEREIGNITY_BILL.name.lower(),
         JournalRefType.INFRASTRUCTURE_HUB_MAINTENANCE.name.lower(),
-    ]
-
-    SKILL = [
-        JournalRefType.SKILL_PURCHASE.name.lower(),
-        JournalRefType.DATACORE_FEE.name.lower(),
+        JournalRefType.UPKEEP_ADJUSTMENT_FEE.name.lower(),
+        JournalRefType.UNDER_CONSTRUCTION.name.lower(),
     ]
 
     TRAVELING = [
@@ -375,6 +455,13 @@ class RefTypeManager:
         JournalRefType.ALLIGNMENT_BASED_GATE_TOLL.name.lower(),
     ]
 
+    WAR = [
+        JournalRefType.WAR_FEE.name.lower(),
+        JournalRefType.WAR_FEE_SURRENDER.name.lower(),
+        JournalRefType.WAR_ALLY_CONTRACT.name.lower(),
+        JournalRefType.KILL_RIGHT_FEE.name.lower(),
+    ]
+
     @classmethod
     def get_ref_types_from_category(cls, category: str) -> list[str]:
         """Get all ref types from a specific category."""
@@ -384,43 +471,57 @@ class RefTypeManager:
         return []
 
     @classmethod
-    def get_all_categories(cls) -> dict[str, list[str]]:
-        """Get all categories and their ref types, sorted alphabetically by key in the dict literal. Add NO_CATEGORY for missing JournalRefType."""
-        categories = {
-            "BOUNTY": cls.BOUNTY_PRIZES,
-            "ESS": cls.ESS_TRANSFER,
-            "ASSETS": cls.ASSETS,
-            "CONTRACT": cls.CONTRACT,
-            "CORPORATION_ADMINISTRATION": cls.CORPORATION_ADMINISTRATION,
-            "CORPORATION_CONTRACT": cls.CORPORATION_CONTRACT,
-            "CORPORATION_WITHDRAWAL": cls.CORPORATION_DONATION,
-            "DAILY_GOAL_REWARD": cls.DAILY_GOAL_REWARD,
-            "DONATION": cls.DONATION,
-            "FREELANCE_JOBS": cls.FREELANCE_JOBS,
-            "INCURSION": cls.INCURSION,
-            "INSURANCE": cls.INSURANCE,
-            "LP": cls.LP,
-            "MARKET": cls.MARKET,
-            "MISSION_REWARD": cls.MISSION_REWARD,
-            "PLANETARY": cls.PLANETARY,
-            "PRODUCTION": cls.PRODUCTION,
-            "SKILL": cls.SKILL,
-            "STRUCTURE_RENTAL": cls.STRUCTURE_RENTAL,
-            "TRAVELING": cls.TRAVELING,
+    def _categories(cls) -> dict[str, list[str]]:
+        """Return the ref types of every category except UNDEFINED, keyed by category."""
+        return {
+            cls.CategoryChoice.ASSETS: cls.ASSETS,
+            cls.CategoryChoice.BOUNTY: cls.BOUNTY_PRIZES,
+            cls.CategoryChoice.CONTRACT: cls.CONTRACT,
+            cls.CategoryChoice.CORPORATION_ADMINISTRATION: cls.CORPORATION_ADMINISTRATION,
+            cls.CategoryChoice.CORPORATION_WITHDRAWAL: cls.CORPORATION_WITHDRAWAL,
+            cls.CategoryChoice.COSMETIC: cls.COSMETIC,
+            cls.CategoryChoice.DAILY_GOAL_REWARD: cls.DAILY_GOAL_REWARD,
+            cls.CategoryChoice.DONATION: cls.DONATION,
+            cls.CategoryChoice.ENTERTAINMENT: cls.ENTERTAINMENT,
+            cls.CategoryChoice.ESS: cls.ESS_TRANSFER,
+            cls.CategoryChoice.FINES: cls.FINES,
+            cls.CategoryChoice.FREELANCE_JOBS: cls.FREELANCE_JOBS,
+            cls.CategoryChoice.INCURSION: cls.INCURSION,
+            cls.CategoryChoice.INSURANCE: cls.INSURANCE,
+            cls.CategoryChoice.LP: cls.LP,
+            cls.CategoryChoice.MARKET: cls.MARKET,
+            cls.CategoryChoice.MISSION_REWARD: cls.MISSION_REWARD,
+            cls.CategoryChoice.PLANETARY: cls.PLANETARY,
+            cls.CategoryChoice.PLAYER_TRADING: cls.PLAYER_TRADING,
+            cls.CategoryChoice.PRODUCTION: cls.PRODUCTION,
+            cls.CategoryChoice.PROJECT_DISCOVERY: cls.PROJECT_DISCOVERY,
+            cls.CategoryChoice.SKILL: cls.SKILL,
+            cls.CategoryChoice.STRUCTURE_RENTAL: cls.STRUCTURE_RENTAL,
+            cls.CategoryChoice.TRAVELING: cls.TRAVELING,
+            cls.CategoryChoice.WAR: cls.WAR,
         }
 
-        # Alle zugeordneten ref_types sammeln
+    @classmethod
+    def get_all_categories(cls) -> dict[str, list[str]]:
+        """
+        Get all categories and their ref types, keyed by `CategoryChoice` value.
+
+        Ref types of `JournalRefType` without a category are listed under UNDEFINED.
+        """
+        categories = {
+            str(category): ref_types
+            for category, ref_types in cls._categories().items()
+        }
+
         assigned = set()
         for ref_types in categories.values():
             assigned.update(ref_types)
 
-        # Alle JournalRefType-Namen in Kleinbuchstaben
         all_types = {jt.name.lower() for jt in JournalRefType}
 
-        # Nicht zugeordnete Typen bestimmen, aber special auslassen
         not_defined = sorted(all_types - assigned)
         if not_defined:
-            categories["UNDEFINED"] = not_defined
+            categories[str(cls.CategoryChoice.UNDEFINED)] = not_defined
 
         return categories
 
