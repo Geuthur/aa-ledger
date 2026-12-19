@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
 "ledger/\n"
-"POT-Creation-Date: 2026-12-13 13:32+0100\n"
-"PO-Revision-Date: 2026-11-23 12:03+0000\n"
+"POT-Creation-Date: 2026-12-19 15:09+0100\n"
+"PO-Revision-Date: 2026-12-19 14:58+0000\n"
 "Last-Translator: Geuthur <devgeuthur@gmail.com>\n"
 "Language-Team: German <https://weblate.geuthur.de/projects/allianceauth/aa-"
 "ledger/de/>\n"
@@ -189,26 +189,32 @@ msgstr "Assets"
 msgid "Contract"
 msgstr "Vertrag"
 
-msgid "Corporation Administration"
-msgstr "Corporation-Verwaltung"
-
-msgid "Corporation Contract"
-msgstr "Corporation Vertrag"
+msgid "Corporation & Alliance"
+msgstr "Corporation & Allianz"
 
 msgid "Corporation Withdrawal"
 msgstr "Corporation Überweisung"
 
-msgid "Daily Goal Reward"
-msgstr "Tägliche Ziele Belohnung"
+msgid "Store & Cosmetics"
+msgstr "Store & Kosmetik"
+
+msgid "Goals & Achievements"
+msgstr "Ziele & Erfolge"
 
 msgid "Donation"
 msgstr "Spenden"
 
-msgid "Freelance Jobs"
-msgstr "Freelance Aufträge"
+msgid "HyperNet & Duels"
+msgstr "HyperNet & Duelle"
 
-msgid "Incursion"
-msgstr "Incursion"
+msgid "CONCORD & Fines"
+msgstr "CONCORD & Strafen"
+
+msgid "Corporation Projects & Freelance"
+msgstr "Corporation-Projekte & Freelance"
+
+msgid "Incursion & Insurgency"
+msgstr "Incursion & Insurgency"
 
 msgid "Insurance"
 msgstr "Versicherung"
@@ -219,23 +225,32 @@ msgstr "LP-Laden"
 msgid "Market"
 msgstr "Markt"
 
-msgid "Mission Reward"
-msgstr "Mission Belohnung"
+msgid "Missions"
+msgstr "Missionen"
 
 msgid "Planetary Interaction"
 msgstr "Planetarische Interaktion"
 
-msgid "Production"
-msgstr "Produktion"
+msgid "Player Trading"
+msgstr "Handel zwischen Spielern"
 
-msgid "Skill Training"
-msgstr "Skill-Training"
+msgid "Industry"
+msgstr "Industrie"
 
-msgid "Structure Rental"
-msgstr "Strukturen Miete"
+msgid "Project Discovery"
+msgstr "Project Discovery"
 
-msgid "Traveling Fees"
-msgstr "Reisekosten"
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Structures & Sovereignty"
+msgstr "Strukturen & Souveränität"
+
+msgid "Traveling & Clones"
+msgstr "Reisen & Klone"
+
+msgid "War"
+msgstr "Krieg"
 
 msgid "Undefined"
 msgstr "Undefiniert"
@@ -341,6 +356,36 @@ msgstr "{alliance_name} erfolgreich zum Ledger hinzugefügt"
 #, python-brace-format
 msgid "Failed to fetch Alliance data for {alliance_name}"
 msgstr "Fehler beim Abrufen der Allianz-Daten für {alliance_name}"
+
+#~ msgid "Corporation Administration"
+#~ msgstr "Corporation-Verwaltung"
+
+#~ msgid "Corporation Contract"
+#~ msgstr "Corporation Vertrag"
+
+#~ msgid "Daily Goal Reward"
+#~ msgstr "Tägliche Ziele Belohnung"
+
+#~ msgid "Freelance Jobs"
+#~ msgstr "Freelance Aufträge"
+
+#~ msgid "Incursion"
+#~ msgstr "Incursion"
+
+#~ msgid "Mission Reward"
+#~ msgstr "Mission Belohnung"
+
+#~ msgid "Production"
+#~ msgstr "Produktion"
+
+#~ msgid "Skill Training"
+#~ msgstr "Skill-Training"
+
+#~ msgid "Structure Rental"
+#~ msgstr "Strukturen Miete"
+
+#~ msgid "Traveling Fees"
+#~ msgstr "Reisekosten"
 
 #~ msgid "Please re-register characters with issues"
 #~ msgstr "Bitte registrieren Sie betroffene Charaktere erneut"

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-"
 "ledger/\n"
-"POT-Creation-Date: 2026-12-13 13:32+0100\n"
+"POT-Creation-Date: 2026-12-19 15:09+0100\n"
 "PO-Revision-Date: 2026-11-23 08:54+0000\n"
 "Last-Translator: Geuthur <devgeuthur@gmail.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.geuthur.de/"
@@ -185,25 +185,31 @@ msgstr ""
 msgid "Contract"
 msgstr ""
 
-msgid "Corporation Administration"
-msgstr ""
-
-msgid "Corporation Contract"
+msgid "Corporation & Alliance"
 msgstr ""
 
 msgid "Corporation Withdrawal"
 msgstr ""
 
-msgid "Daily Goal Reward"
+msgid "Store & Cosmetics"
+msgstr ""
+
+msgid "Goals & Achievements"
 msgstr ""
 
 msgid "Donation"
 msgstr ""
 
-msgid "Freelance Jobs"
+msgid "HyperNet & Duels"
 msgstr ""
 
-msgid "Incursion"
+msgid "CONCORD & Fines"
+msgstr ""
+
+msgid "Corporation Projects & Freelance"
+msgstr ""
+
+msgid "Incursion & Insurgency"
 msgstr ""
 
 msgid "Insurance"
@@ -215,22 +221,31 @@ msgstr ""
 msgid "Market"
 msgstr ""
 
-msgid "Mission Reward"
+msgid "Missions"
 msgstr ""
 
 msgid "Planetary Interaction"
 msgstr ""
 
-msgid "Production"
+msgid "Player Trading"
 msgstr ""
 
-msgid "Skill Training"
+msgid "Industry"
 msgstr ""
 
-msgid "Structure Rental"
+msgid "Project Discovery"
 msgstr ""
 
-msgid "Traveling Fees"
+msgid "Skills"
+msgstr ""
+
+msgid "Structures & Sovereignty"
+msgstr ""
+
+msgid "Traveling & Clones"
+msgstr ""
+
+msgid "War"
 msgstr ""
 
 msgid "Undefined"
