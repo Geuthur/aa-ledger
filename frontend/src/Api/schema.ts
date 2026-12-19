@@ -48,3 +48,8 @@ export interface CorporationFilterParams extends DateFilterParams {
 }
 
 export type Section = "single" | "summary";
+
+export type FinanceSchema = components["schemas"]["FinanceSchema"];
+export type FinancePeriodSchema = components["schemas"]["FinancePeriodSchema"];
+export type FinanceCategorySchema = components["schemas"]["FinanceCategorySchema"];
+export type FinanceDivisionSchema = components["schemas"]["FinanceDivisionSchema"];

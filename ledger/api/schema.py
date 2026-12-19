@@ -227,9 +227,48 @@ class UpdateStatusSchema(Schema):
     icon: str | None = None
 
 
+class FinancePeriodSchema(Schema):
+    """Income and costs of one month, day or hour of the selected date range."""
+
+    period: str
+    income: float
+    costs: float
+    net: float
+
+
+class FinanceCategorySchema(Schema):
+    """Income and costs of one ref type category."""
+
+    category: str
+    label: str
+    income: float
+    costs: float
+
+
+class FinanceDivisionSchema(Schema):
+    """Balance of a wallet division and its result in the selected date range."""
+
+    division_id: int
+    name: str
+    balance: float
+    net: float
+
+
+class FinanceSchema(Schema):
+    """Income and costs from the wallet journal in the selected date range."""
+
+    income: float
+    costs: float
+    net: float
+    balance: float | None = None
+    periods: list[FinancePeriodSchema]
+    categories: list[FinanceCategorySchema]
+    divisions: list[FinanceDivisionSchema] = []
+
+
 class BillboardSchema(Schema):
-    xy_chart: BillboardData | None = None
     chord_chart: BillboardData | None = None
+    finance: FinanceSchema | None = None
 
 
 class LedgerResponse(Schema):

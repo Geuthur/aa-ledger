@@ -41,38 +41,18 @@ class TestBillboardSystemCreateBillboards(AuthTestCase):
             )
         ]
 
-    def test_create_billboards_should_return_xy_and_chord_charts(self):
-        # Test Data
-        filters = DateFilter(year=2016, month=10, day=29)
-        journal = CorporationWalletJournalEntry.objects.filter(division=self.division)
-
+    def test_create_billboards_should_return_chord_chart(self):
         # Test Action
-        xy_chart, chord_chart = BillboardSystem().create_billboards(
-            filters=filters,
-            wallet_journal=journal,
-            ledger_list=self.ledger_list,
-        )
+        chord_chart = BillboardSystem().create_billboards(self.ledger_list)
 
         # Expected Result
-        self.assertIsNotNone(xy_chart)
-        self.assertIsNotNone(chord_chart)
-        self.assertTrue(xy_chart["series"])
         self.assertTrue(chord_chart["series"])
 
     def test_create_billboards_should_return_none_without_ledger_data(self):
-        # Test Data
-        filters = DateFilter(year=2016, month=10, day=29)
-        journal = CorporationWalletJournalEntry.objects.filter(division=self.division)
-
         # Test Action
-        xy_chart, chord_chart = BillboardSystem().create_billboards(
-            filters=filters,
-            wallet_journal=journal,
-            ledger_list=[],
-        )
+        chord_chart = BillboardSystem().create_billboards([])
 
         # Expected Result
-        self.assertIsNone(xy_chart)
         self.assertIsNone(chord_chart)
 
     def test_create_chord_billboard_should_mark_income_and_costs(self):

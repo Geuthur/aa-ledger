@@ -1,17 +1,12 @@
-// React
-import { useMemo } from "react";
-
 // Third Party
-import { formatCompactNumber, formatIsk } from "aa-geuthur-react";
-import type { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
 import { Card } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 
 // AA Ledger
 import type { BillboardSchema } from "@/Api/schema";
+import FinanceBreakdown from "@/Components/Finance/FinanceBreakdown";
+import FinanceChart from "@/Components/Finance/FinanceChart";
 import ChordChart from "@/Components/Ledger/LedgerView/ChordChart";
-import { buildTimelineChart } from "@/Utils/billboard";
 
 export interface LedgerChartsProps {
   billboard?: BillboardSchema;
@@ -20,45 +15,42 @@ export interface LedgerChartsProps {
 function LedgerCharts({ billboard }: LedgerChartsProps) {
   const { t } = useTranslation();
 
-  const timeline = useMemo(() => buildTimelineChart(billboard?.xy_chart), [billboard?.xy_chart]);
-
-  const timelineOptions = useMemo<ApexOptions>(
-    () => ({
-      chart: { type: "bar", stacked: true, toolbar: { show: false }, background: "transparent" },
-      title: { text: t("Income over time") },
-      xaxis: { categories: timeline.categories },
-      yaxis: { labels: { formatter: (value: number) => formatCompactNumber(value) } },
-      tooltip: { y: { formatter: (value: number) => formatIsk(value) } },
-      dataLabels: { enabled: false },
-      theme: { mode: "dark" },
-    }),
-    [timeline.categories, t],
-  );
-
+  const finance = billboard?.finance;
   const hasChord = (billboard?.chord_chart?.series.length ?? 0) > 0;
-  if (timeline.series.length === 0 && !hasChord) {
+  if (!finance && !hasChord) {
     return null;
   }
 
-  const singleChart = (timeline.series.length > 0 && !hasChord) || (hasChord && timeline.series.length === 0);
-  const colClass = singleChart ? "col-12" : "col-12 col-xl-6";
+  const financeChart = finance && (
+    <Card className="bg-dark border-secondary p-3 shadow-sm">
+      <FinanceChart finance={finance} />
+    </Card>
+  );
+  const chord = hasChord && (
+    <Card className="bg-dark border-secondary p-3 shadow-sm h-100">
+      <ChordChart billboard={billboard?.chord_chart} title={t("Distribution")} />
+    </Card>
+  );
 
+  if (!finance) {
+    return chord;
+  }
+  if (!hasChord) {
+    return (
+      <>
+        {financeChart}
+        <FinanceBreakdown finance={finance} />
+      </>
+    );
+  }
+  // Finance chart and breakdown on the left, the distribution next to them.
   return (
-    <div className="row g-3 align-items-end">
-      {timeline.series.length > 0 && (
-        <div className={colClass}>
-          <Card className="bg-dark border-secondary p-3 shadow-sm">
-            <Chart options={timelineOptions} series={timeline.series} type="bar" height={380} />
-          </Card>
-        </div>
-      )}
-      {hasChord && (
-        <div className={colClass}>
-          <Card className="bg-dark border-secondary p-3 shadow-sm">
-            <ChordChart billboard={billboard?.chord_chart} title={t("Distribution")} />
-          </Card>
-        </div>
-      )}
+    <div className="row g-3">
+      <div className="col-12 col-xl-6 d-flex flex-column gap-3">
+        {financeChart}
+        <FinanceBreakdown finance={finance} compact />
+      </div>
+      <div className="col-12 col-xl-6">{chord}</div>
     </div>
   );
 }

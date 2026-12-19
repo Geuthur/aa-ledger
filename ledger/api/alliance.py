@@ -7,7 +7,7 @@ from ninja import NinjaAPI, Query, Schema
 
 # Django
 from django.core.handlers.wsgi import WSGIRequest
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils.translation import gettext as _
 
 # Alliance Auth
@@ -20,6 +20,7 @@ from ledger.api.helpers.core import (
     get_alliance_or_none,
     get_available_years,
 )
+from ledger.api.helpers.finance import build_finance
 from ledger.api.schema import (
     BillboardSchema,
     DateFilter,
@@ -36,6 +37,7 @@ from ledger.helpers.billboard import BillboardSystem
 from ledger.helpers.eveonline import get_alliance_logo_url, get_corporation_logo_url
 from ledger.models.corporationaudit import (
     CorporationOwner,
+    CorporationWalletDivision,
     CorporationWalletJournalEntry,
 )
 
@@ -210,13 +212,16 @@ class ApiEndpoints:
                 )
             )
 
-        xy_chart, chord_chart = BillboardSystem().create_billboards(
-            filters=filters,
-            wallet_journal=corporations_journal,
-            ledger_list=alliance_ledger_list,
-        )
+        balance = CorporationWalletDivision.objects.filter(
+            corporation__in=corporations
+        ).aggregate(total=Sum("balance"))["total"]
         return alliance_ledger_list, BillboardSchema(
-            xy_chart=xy_chart, chord_chart=chord_chart
+            chord_chart=BillboardSystem().create_billboards(alliance_ledger_list),
+            finance=build_finance(
+                journal=corporations_journal,
+                filters=filters,
+                balance=float(balance or 0),
+            ),
         )
 
 

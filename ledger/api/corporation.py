@@ -8,7 +8,7 @@ from ninja import NinjaAPI, Query, Schema
 
 # Django
 from django.core.handlers.wsgi import WSGIRequest
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils.translation import gettext as _
 
 # Alliance Auth
@@ -21,14 +21,17 @@ from ledger.api.helpers.core import (
     get_available_years,
     get_corporationowner_or_none,
 )
+from ledger.api.helpers.finance import build_finance, get_finance_divisions
 from ledger.api.schema import (
     AltLedgerSchema,
     AltSchema,
     BillboardSchema,
     CorporationLedgerFilter,
+    DateFilter,
     DivisionSchema,
     EntitySchema,
     ErrorSchema,
+    FinanceSchema,
     LedgerDetailsResponse,
     LedgerResponse,
     LedgerSchema,
@@ -439,13 +442,31 @@ class ApiEndpoints:
                 corp_id=owner.eve_corporation.corporation_id,
             )
 
-        xy_chart, chord_chart = BillboardSystem().create_billboards(
-            filters=filters,
-            wallet_journal=corp_journal,
-            ledger_list=entity_ledger_list,
-        )
         return entity_ledger_list, BillboardSchema(
-            xy_chart=xy_chart, chord_chart=chord_chart
+            chord_chart=BillboardSystem().create_billboards(entity_ledger_list),
+            finance=self._finance(owner=owner, filters=filters, journal=corp_journal),
+        )
+
+    def _finance(
+        self,
+        owner: CorporationOwner,
+        filters: CorporationLedgerFilter,
+        journal: QuerySet,
+    ) -> FinanceSchema:
+        """Finance data of the corporation, the division table always shows all divisions."""
+        corporation_id = owner.eve_corporation.corporation_id
+        date_filter = DateFilter(
+            year=filters.year, month=filters.month, day=filters.day
+        )
+        all_divisions_journal = date_filter.filter(
+            CorporationWalletJournalEntry.objects.filter(division__corporation=owner)
+        ).exclude(first_party_id=corporation_id, second_party_id=corporation_id)
+        divisions = list(owner.ledger_corporation_division.order_by("division_id"))
+        return build_finance(
+            journal=journal,
+            filters=filters,
+            balance=float(sum(division.balance for division in divisions)),
+            divisions=get_finance_divisions(divisions, all_divisions_journal),
         )
 
 
