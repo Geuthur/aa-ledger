@@ -5,7 +5,7 @@ import json
 from django.test import SimpleTestCase
 
 # AA Ledger
-from ledger.helpers.ref_type import JournalRefType
+from ledger.helpers.ref_type import JournalRefType, RefTypeManager
 from ledger.providers import spec_file
 
 JOURNAL_SCHEMAS = (
@@ -38,3 +38,37 @@ class TestJournalRefType(SimpleTestCase):
         for schema_name in JOURNAL_SCHEMAS:
             with self.subTest(schema=schema_name):
                 self.assertEqual(known - _esi_ref_types(schema_name), set())
+
+
+class TestRefTypeManager(SimpleTestCase):
+    def test_every_ref_type_should_have_exactly_one_category(self):
+        """No ref type is left undefined or counted in two categories."""
+        categories = RefTypeManager.get_all_categories()
+        assigned = [
+            ref_type for ref_types in categories.values() for ref_type in ref_types
+        ]
+
+        self.assertNotIn(RefTypeManager.CategoryChoice.UNDEFINED.value, categories)
+        self.assertEqual(len(assigned), len(set(assigned)))
+        self.assertEqual(
+            set(assigned), {ref_type.name.lower() for ref_type in JournalRefType}
+        )
+
+    def test_every_category_choice_should_have_ref_types(self):
+        """Each category of the choices, except UNDEFINED, holds ref types."""
+        categories = RefTypeManager.get_all_categories()
+
+        for category in RefTypeManager.CategoryChoice:
+            if category == RefTypeManager.CategoryChoice.UNDEFINED:
+                continue
+            with self.subTest(category=category.value):
+                self.assertTrue(categories.get(category.value))
+
+    def test_ledger_ref_types_should_exclude_bounty_and_ess(self):
+        """Bounty and ESS are summed on their own, not in costs or miscellaneous."""
+        ledger_ref_types = RefTypeManager.ledger_ref_types()
+
+        for ref_type in RefTypeManager.BOUNTY_PRIZES + RefTypeManager.ESS_TRANSFER:
+            with self.subTest(ref_type=ref_type):
+                self.assertNotIn(ref_type, ledger_ref_types)
+        self.assertIn("player_trading", ledger_ref_types)
