@@ -2545,7 +2545,7 @@
       },
       "BillboardSchema": {
         "properties": {
-          "xy_chart": {
+          "chord_chart": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/BillboardData"
@@ -2555,10 +2555,10 @@
               }
             ]
           },
-          "chord_chart": {
+          "finance": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/BillboardData"
+                "$ref": "#/components/schemas/FinanceSchema"
               },
               {
                 "type": "null"
@@ -2650,6 +2650,152 @@
           }
         },
         "title": "CharacterLedgerSchema",
+        "type": "object"
+      },
+      "FinanceCategorySchema": {
+        "description": "Income and costs of one ref type category.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "income": {
+            "title": "Income",
+            "type": "number"
+          },
+          "costs": {
+            "title": "Costs",
+            "type": "number"
+          }
+        },
+        "required": [
+          "category",
+          "label",
+          "income",
+          "costs"
+        ],
+        "title": "FinanceCategorySchema",
+        "type": "object"
+      },
+      "FinanceDivisionSchema": {
+        "description": "Balance of a wallet division and its result in the selected date range.",
+        "properties": {
+          "division_id": {
+            "title": "Division Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "number"
+          },
+          "net": {
+            "title": "Net",
+            "type": "number"
+          }
+        },
+        "required": [
+          "division_id",
+          "name",
+          "balance",
+          "net"
+        ],
+        "title": "FinanceDivisionSchema",
+        "type": "object"
+      },
+      "FinancePeriodSchema": {
+        "description": "Income and costs of one month, day or hour of the selected date range.",
+        "properties": {
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "income": {
+            "title": "Income",
+            "type": "number"
+          },
+          "costs": {
+            "title": "Costs",
+            "type": "number"
+          },
+          "net": {
+            "title": "Net",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "income",
+          "costs",
+          "net"
+        ],
+        "title": "FinancePeriodSchema",
+        "type": "object"
+      },
+      "FinanceSchema": {
+        "description": "Income and costs from the wallet journal in the selected date range.",
+        "properties": {
+          "income": {
+            "title": "Income",
+            "type": "number"
+          },
+          "costs": {
+            "title": "Costs",
+            "type": "number"
+          },
+          "net": {
+            "title": "Net",
+            "type": "number"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/FinancePeriodSchema"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/FinanceCategorySchema"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "divisions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FinanceDivisionSchema"
+            },
+            "title": "Divisions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "income",
+          "costs",
+          "net",
+          "periods",
+          "categories"
+        ],
+        "title": "FinanceSchema",
         "type": "object"
       },
       "LedgerCharacterSchema": {

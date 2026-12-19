@@ -34,6 +34,7 @@ ______________________________________________________________________
 
 **Everywhere**
 
+- 💰 Finance report: income vs costs over time, income and costs by category, wallet balance and divisions
 - 📊 Yearly, monthly, daily and hourly statistics, including the current day
 - 🔄 Update status for every section, manual refresh from the frontend
 - 🧭 Administration: registered and missing characters, corporations and alliances
@@ -41,6 +42,8 @@ ______________________________________________________________________
 - 🌍 Translated into several languages via Weblate
 
 ## 📸 Screenshots
+
+![Finance Report](https://raw.githubusercontent.com/geuthur/aa-ledger/master/docs/images/finance.png)
 
 <table>
   <tr>

@@ -767,8 +767,8 @@ export interface components {
         };
         /** BillboardSchema */
         BillboardSchema: {
-            xy_chart?: components["schemas"]["BillboardData"] | null;
             chord_chart?: components["schemas"]["BillboardData"] | null;
+            finance?: components["schemas"]["FinanceSchema"] | null;
         };
         /**
          * CharacterLedgerResponse
@@ -838,6 +838,71 @@ export interface components {
              * @default 0
              */
             mining: number;
+        };
+        /**
+         * FinanceCategorySchema
+         * @description Income and costs of one ref type category.
+         */
+        FinanceCategorySchema: {
+            /** Category */
+            category: string;
+            /** Label */
+            label: string;
+            /** Income */
+            income: number;
+            /** Costs */
+            costs: number;
+        };
+        /**
+         * FinanceDivisionSchema
+         * @description Balance of a wallet division and its result in the selected date range.
+         */
+        FinanceDivisionSchema: {
+            /** Division Id */
+            division_id: number;
+            /** Name */
+            name: string;
+            /** Balance */
+            balance: number;
+            /** Net */
+            net: number;
+        };
+        /**
+         * FinancePeriodSchema
+         * @description Income and costs of one month, day or hour of the selected date range.
+         */
+        FinancePeriodSchema: {
+            /** Period */
+            period: string;
+            /** Income */
+            income: number;
+            /** Costs */
+            costs: number;
+            /** Net */
+            net: number;
+        };
+        /**
+         * FinanceSchema
+         * @description Income and costs from the wallet journal in the selected date range.
+         */
+        FinanceSchema: {
+            /** Income */
+            income: number;
+            /** Costs */
+            costs: number;
+            /** Net */
+            net: number;
+            /** Balance */
+            balance?: number | null;
+            /** Periods */
+            periods: components["schemas"]["FinancePeriodSchema"][];
+            /** Categories */
+            categories: components["schemas"]["FinanceCategorySchema"][];
+            /**
+             * Divisions
+             * @default []
+             */
+            divisions: components["schemas"]["FinanceDivisionSchema"][];
         };
         /** LedgerCharacterSchema */
         LedgerCharacterSchema: {

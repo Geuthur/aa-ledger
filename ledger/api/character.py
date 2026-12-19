@@ -17,6 +17,7 @@ from ledger.api.helpers.core import (
     get_available_years,
     get_characterowner_or_none,
 )
+from ledger.api.helpers.finance import build_finance
 from ledger.api.schema import (
     BillboardSchema,
     CategorySchema,
@@ -191,14 +192,12 @@ class ApiEndpoints:
                 )
             )
 
-        xy_chart, chord_chart = BillboardSystem().create_billboards(
-            filters=filters,
-            wallet_journal=wallet_journal,
-            ledger_list=character_ledger_list,
-            mining_journal=mining_journal,
-        )
+        balance = characters.aggregate(total=Sum("balance"))["total"]
         return character_ledger_list, BillboardSchema(
-            xy_chart=xy_chart, chord_chart=chord_chart
+            chord_chart=BillboardSystem().create_billboards(character_ledger_list),
+            finance=build_finance(
+                journal=wallet_journal, filters=filters, balance=float(balance or 0)
+            ),
         )
 
 

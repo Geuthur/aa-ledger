@@ -1,32 +1,7 @@
 // AA Ledger
 import type { BillboardData } from "@/Api/schema";
 
-export interface ChartSeries {
-  name: string;
-  data: number[];
-}
-
-export interface ChartModel {
-  categories: string[];
-  series: ChartSeries[];
-}
-
 const asNumber = (value: unknown): number => (typeof value === "number" ? value : 0);
-
-/**
- * Time based chart: one stacked column per date, one series per ledger category.
- * Rows look like `{date: "2026-10", Bounty: 100, ESS: 50}`.
- */
-export function buildTimelineChart(billboard?: BillboardData | null): ChartModel {
-  if (!billboard) return { categories: [], series: [] };
-
-  const categories = billboard.series.map((row) => String(row.date ?? ""));
-  const series = billboard.categories.map((category) => ({
-    name: String(category.label ?? category.name),
-    data: billboard.series.map((row) => asNumber(row[String(category.name)])),
-  }));
-  return { categories, series };
-}
 
 export type ChordKind = "income" | "costs" | "source";
 

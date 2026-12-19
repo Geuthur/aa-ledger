@@ -2,37 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 // AA Ledger
-import { buildChordMatrix, buildTimelineChart } from "@/Utils/billboard";
-
-describe("buildTimelineChart", () => {
-  it("returns an empty chart without data", () => {
-    expect(buildTimelineChart(null)).toEqual({ categories: [], series: [] });
-  });
-
-  it("creates one series per category and fills gaps with zero", () => {
-    // Test Data
-    const billboard = {
-      categories: [
-        { name: "Bounty", label: "Bounty" },
-        { name: "ESS", label: "ESS" },
-      ],
-      series: [
-        { date: "2026-09", Bounty: 100, ESS: 20 },
-        { date: "2026-10", Bounty: 50 },
-      ],
-    };
-
-    // Test Action
-    const chart = buildTimelineChart(billboard);
-
-    // Expected Result
-    expect(chart.categories).toEqual(["2026-09", "2026-10"]);
-    expect(chart.series).toEqual([
-      { name: "Bounty", data: [100, 50] },
-      { name: "ESS", data: [20, 0] },
-    ]);
-  });
-});
+import { buildChordMatrix } from "@/Utils/billboard";
 
 describe("buildChordMatrix", () => {
   it("returns an empty matrix without data", () => {
