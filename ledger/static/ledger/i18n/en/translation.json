@@ -70,7 +70,6 @@
   "Hourly": "Hourly",
   "Failed to load the details": "Failed to load the details",
   "No data for the selected period": "No data for the selected period",
-  "Income over time": "Income over time",
   "Distribution": "Distribution",
   "Bounty": "Bounty",
   "ESS": "ESS",
@@ -291,5 +290,18 @@
   "Show error details of {{name}}": "Show error details of {{name}}",
   "Show totals row": "Show totals row",
   "Income": "Income",
-  "Net": "Net"
+  "Net": "Net",
+  "Wallet": "Wallet",
+  "Wallet balance": "Wallet balance",
+  "Net result": "Net result",
+  "PvE share": "PvE share",
+  "Bounty and ESS of all income": "Bounty and ESS of all income",
+  "Wallet divisions": "Wallet divisions",
+  "Balance": "Balance",
+  "Income by category": "Income by category",
+  "No income in this period.": "No income in this period.",
+  "Other": "Other",
+  "Costs by category": "Costs by category",
+  "No costs in this period.": "No costs in this period.",
+  "Income vs costs": "Income vs costs"
 }

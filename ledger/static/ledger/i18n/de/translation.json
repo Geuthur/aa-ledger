@@ -67,7 +67,6 @@
   "Hourly": "Stündlich",
   "Failed to load the details": "Die Details konnten nicht geladen werden",
   "No data for the selected period": "Keine Daten für den gewählten Zeitraum",
-  "Income over time": "Einkommen im Zeitverlauf",
   "Distribution": "Verteilung",
   "Bounty": "Kopfgeld",
   "Mining": "Bergbau",
@@ -291,5 +290,18 @@
   "Ledger": "Ledger",
   "Show totals row": "Summenzeile anzeigen",
   "Income": "Einnahmen",
-  "Net": "Netto"
+  "Net": "Netto",
+  "Wallet": "Wallet",
+  "Wallet divisions": "Wallet-Abteilungen",
+  "Balance": "Kontostand",
+  "Other": "Sonstiges",
+  "Wallet balance": "Wallet-Kontostand",
+  "Net result": "Ergebnis",
+  "PvE share": "PvE-Anteil",
+  "Bounty and ESS of all income": "Anteil von Kopfgeld und ESS an allen Einnahmen",
+  "Income by category": "Einnahmen nach Kategorie",
+  "No income in this period.": "Keine Einnahmen in diesem Zeitraum.",
+  "Costs by category": "Kosten nach Kategorie",
+  "No costs in this period.": "Keine Kosten in diesem Zeitraum.",
+  "Income vs costs": "Einnahmen und Kosten"
 }

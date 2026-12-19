@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-ledger/\n"
-"POT-Creation-Date: 2026-12-13 13:32+0100\n"
+"POT-Creation-Date: 2026-12-19 15:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,11 +84,11 @@ msgstr ""
 msgid "%(name)s successfully deleted"
 msgstr ""
 
-#: ledger/api/alliance.py:83 ledger/api/alliance.py:250
+#: ledger/api/alliance.py:85 ledger/api/alliance.py:255
 msgid "Alliance not found in Ledger."
 msgstr ""
 
-#: ledger/api/alliance.py:88 ledger/api/alliance.py:255
+#: ledger/api/alliance.py:90 ledger/api/alliance.py:260
 msgid "You do not have permission to view this alliance."
 msgstr ""
 
@@ -96,36 +96,36 @@ msgstr ""
 msgid "Permission Denied"
 msgstr ""
 
-#: ledger/api/character.py:86 ledger/api/character.py:418
+#: ledger/api/character.py:87 ledger/api/character.py:417
 msgid "Character not found in Ledger."
 msgstr ""
 
-#: ledger/api/character.py:91 ledger/api/character.py:423
+#: ledger/api/character.py:92 ledger/api/character.py:422
 msgid "You do not have permission to view this character."
 msgstr ""
 
-#: ledger/api/character.py:333
+#: ledger/api/character.py:332
 msgid "Income from"
 msgstr ""
 
-#: ledger/api/character.py:333
+#: ledger/api/character.py:332
 msgid "Cost from"
 msgstr ""
 
-#: ledger/api/character.py:341
+#: ledger/api/character.py:340
 #, python-format
 msgid "%(kind)s %(category)s"
 msgstr ""
 
-#: ledger/api/character.py:370
+#: ledger/api/character.py:369
 msgid "Mining Income"
 msgstr ""
 
-#: ledger/api/corporation.py:94 ledger/api/corporation.py:479
+#: ledger/api/corporation.py:97 ledger/api/corporation.py:500
 msgid "Corporation not found in Ledger."
 msgstr ""
 
-#: ledger/api/corporation.py:99 ledger/api/corporation.py:484
+#: ledger/api/corporation.py:102 ledger/api/corporation.py:505
 msgid "You do not have permission to view this corporation."
 msgstr ""
 
@@ -214,107 +214,127 @@ msgstr ""
 msgid "Notification toggled successfully."
 msgstr ""
 
-#: ledger/helpers/billboard.py:47 ledger/helpers/billboard.py:54
-#: ledger/helpers/ref_type.py:184
+#: ledger/helpers/billboard.py:41 ledger/helpers/billboard.py:48
+#: ledger/helpers/ref_type.py:198
 msgid "Bounty"
 msgstr ""
 
-#: ledger/helpers/billboard.py:48 ledger/helpers/billboard.py:55
-#: ledger/helpers/ref_type.py:185
+#: ledger/helpers/billboard.py:42 ledger/helpers/billboard.py:49
+#: ledger/helpers/ref_type.py:199
 msgid "ESS"
 msgstr ""
 
-#: ledger/helpers/billboard.py:49 ledger/helpers/billboard.py:56
+#: ledger/helpers/billboard.py:43 ledger/helpers/billboard.py:50
 msgid "Mining"
 msgstr ""
 
-#: ledger/helpers/billboard.py:50 ledger/helpers/billboard.py:57
+#: ledger/helpers/billboard.py:44 ledger/helpers/billboard.py:51
 msgid "Miscellaneous"
 msgstr ""
 
-#: ledger/helpers/billboard.py:51 ledger/helpers/billboard.py:58
+#: ledger/helpers/billboard.py:45 ledger/helpers/billboard.py:52
 msgid "Costs"
 msgstr ""
 
-#: ledger/helpers/billboard.py:52
+#: ledger/helpers/billboard.py:46
 #: ledger/managers/corporation_journal_manager.py:411
 #: ledger/managers/corporation_journal_manager.py:435
 msgid "Unknown"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:186
+#: ledger/helpers/ref_type.py:200
 msgid "Assets"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:187
+#: ledger/helpers/ref_type.py:201
 msgid "Contract"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:189
-msgid "Corporation Administration"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:191
-msgid "Corporation Contract"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:192
-msgid "Corporation Withdrawal"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:193
-msgid "Daily Goal Reward"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:194
-msgid "Donation"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:195
-msgid "Freelance Jobs"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:196
-msgid "Incursion"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:197
-msgid "Insurance"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:198
-msgid "LP Store"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:199
-msgid "Market"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:200
-msgid "Mission Reward"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:201
-msgid "Planetary Interaction"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:202
-msgid "Production"
-msgstr ""
-
 #: ledger/helpers/ref_type.py:203
-msgid "Skill Training"
-msgstr ""
-
-#: ledger/helpers/ref_type.py:204
-msgid "Structure Rental"
+msgid "Corporation & Alliance"
 msgstr ""
 
 #: ledger/helpers/ref_type.py:205
-msgid "Traveling Fees"
+msgid "Corporation Withdrawal"
 msgstr ""
 
 #: ledger/helpers/ref_type.py:206
+msgid "Store & Cosmetics"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:207
+msgid "Goals & Achievements"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:208
+msgid "Donation"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:209
+msgid "HyperNet & Duels"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:210
+msgid "CONCORD & Fines"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:211
+msgid "Corporation Projects & Freelance"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:212
+msgid "Incursion & Insurgency"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:213
+msgid "Insurance"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:214
+msgid "LP Store"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:215
+msgid "Market"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:216
+msgid "Missions"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:217
+msgid "Planetary Interaction"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:218
+msgid "Player Trading"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:219
+msgid "Industry"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:220
+msgid "Project Discovery"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:221
+msgid "Skills"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:222
+msgid "Structures & Sovereignty"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:223
+msgid "Traveling & Clones"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:224
+msgid "War"
+msgstr ""
+
+#: ledger/helpers/ref_type.py:225
 msgid "Undefined"
 msgstr ""
 
