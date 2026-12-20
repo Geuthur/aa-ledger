@@ -1,6 +1,6 @@
 """Initialize the app"""
 
-__version__ = "5.3.0"
+__version__ = "5.4.0"
 __title__ = "Ledger"
 
 __package_name__ = "aa-ledger"
