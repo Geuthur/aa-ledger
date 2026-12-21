@@ -72,3 +72,44 @@ version.path = "ledger/__init__.py"
 build.include = [
     "/ledger",
 ]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+extend-exclude = [ "*migrations*", ".devcontainer", "testauth" ]
+lint.select = [
+    "C408",   # check-builtin-literals
+    "E",      # pycodestyle errors (flake8)
+    "F",      # pyflakes (flake8)
+    "G010",   # python-no-log-warn
+    "I",      # isort
+    "PGH003", # python-check-blanket-type-ignore
+    "PGH004", # python-check-blanket-noqa
+    "PGH005", # python-check-mock-methods
+    "RUF100", # yesqa
+    "S307",   # python-no-eval
+    "T100",   # debug-statements
+    "UP",     # pyupgrade
+    "W",      # pycodestyle warnings (flake8)
+]
+lint.ignore = [ "E203", "E501", "F401" ]
+lint.isort.import-heading.allianceauth = "Alliance Auth"
+lint.isort.import-heading.allianceauthexternals = "Alliance Auth (External Libs)"
+lint.isort.import-heading.django = "Django"
+lint.isort.import-heading.first-party = "AA Ledger"
+lint.isort.import-heading.standard-library = "Standard Library"
+lint.isort.import-heading.third-party = "Third Party"
+lint.isort.known-first-party = [ "ledger" ]
+lint.isort.section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "django",
+    "allianceauth",
+    "allianceauthexternals",
+    "first-party",
+    "local-folder",
+]
+lint.isort.sections.allianceauth = [ "allianceauth", "esi" ]
+lint.isort.sections.allianceauthexternals = [ "eve_sde", "evesde_factory" ]
+lint.isort.sections.django = [ "django" ]

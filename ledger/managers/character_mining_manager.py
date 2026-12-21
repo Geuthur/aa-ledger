@@ -222,7 +222,7 @@ class CharacterMiningLedgerEntryManager(models.Manager["MiningLedgerContext"]):
             try:
                 entry_date = timezone.make_aware(
                     timezone.datetime.combine(entry.date, timezone.datetime.min.time()),
-                    dt.timezone.utc,
+                    dt.UTC,
                 )
             except Exception:  # pylint: disable=broad-except
                 entry_date = entry.date

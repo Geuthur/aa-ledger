@@ -38,10 +38,7 @@ def _verify_task_config(warnings: list, name: str, obj: dict, task_name: str):
 
     warnings.append(
         DjangoWarning(
-            (
-                "Periodic task has deprecated schedule: "
-                f'CELERYBEAT_SCHEDULE["{name}"]'
-            ),
+            (f'Periodic task has deprecated schedule: CELERYBEAT_SCHEDULE["{name}"]'),
             hint=(
                 'The value for "schedule" must be a positive number, '
                 "not e.g. a cron definition. "

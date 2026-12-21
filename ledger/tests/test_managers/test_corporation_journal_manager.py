@@ -183,9 +183,7 @@ class TestCorporationJournalManagerAnnotations(AuthTestCase):
         )
 
     def test_annotate_bounty_income(self):
-        qs = (
-            self.journal_entry.division.ledger_corporation_journal.annotate_bounty_income()
-        )
+        qs = self.journal_entry.division.ledger_corporation_journal.annotate_bounty_income()
         for obj in qs:
             self.assertTrue(
                 hasattr(obj, "bounty_income"),
@@ -205,9 +203,7 @@ class TestCorporationJournalManagerAnnotations(AuthTestCase):
             self.assertEqual(obj.ess_income, 0)
 
     def test_annotate_miscellaneous(self):
-        qs = (
-            self.journal_entry.division.ledger_corporation_journal.annotate_miscellaneous()
-        )
+        qs = self.journal_entry.division.ledger_corporation_journal.annotate_miscellaneous()
         for obj in qs:
             self.assertTrue(
                 hasattr(obj, "miscellaneous"),
@@ -257,9 +253,7 @@ class TestCorporationJournalManagerAggregate(AuthTestCase):
         self.assertEqual(result, 0)
 
     def test_aggregate_miscellaneous(self):
-        result = (
-            self.journal_entry.division.ledger_corporation_journal.aggregate_miscellaneous()
-        )
+        result = self.journal_entry.division.ledger_corporation_journal.aggregate_miscellaneous()
         self.assertEqual(result, 1000.00)
 
     def test_aggregate_ref_type(self):

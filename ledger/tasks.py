@@ -433,9 +433,7 @@ def update_subset_corporations(
 
 
 @shared_task(**TASK_DEFAULTS_BIND_ONCE_OWNER)
-def update_corporation(
-    self: Task, eve_id: int, force_refresh=False
-) -> bool:  # pylint: disable=unused-argument
+def update_corporation(self: Task, eve_id: int, force_refresh=False) -> bool:  # pylint: disable=unused-argument
     """Update a corporation owner
 
     Args:

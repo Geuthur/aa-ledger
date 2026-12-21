@@ -199,8 +199,9 @@ class RefTypeManager:
         ESS = "ESS", _("ESS")
         ASSETS = "ASSETS", _("Assets")
         CONTRACT = "CONTRACT", _("Contract")
-        CORPORATION_ADMINISTRATION = "CORPORATION_ADMINISTRATION", _(
-            "Corporation & Alliance"
+        CORPORATION_ADMINISTRATION = (
+            "CORPORATION_ADMINISTRATION",
+            _("Corporation & Alliance"),
         )
         CORPORATION_WITHDRAWAL = "CORPORATION_WITHDRAWAL", _("Corporation Withdrawal")
         COSMETIC = "COSMETIC", _("Store & Cosmetics")

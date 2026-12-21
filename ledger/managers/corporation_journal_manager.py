@@ -111,9 +111,7 @@ class CorporationWalletQuerySet(models.QuerySet):
             ref_type__in=RefTypeManager.ledger_ref_types(), amount__gt=0
         ).aggregate(
             total_misc=Coalesce(Sum("amount"), Value(0), output_field=DecimalField())
-        )[
-            "total_misc"
-        ]
+        )["total_misc"]
 
     def aggregate_costs(self) -> dict:
         """Aggregate costs."""
@@ -121,9 +119,7 @@ class CorporationWalletQuerySet(models.QuerySet):
             ref_type__in=RefTypeManager.ledger_ref_types(), amount__lt=0
         ).aggregate(
             total_costs=Coalesce(Sum("amount"), Value(0), output_field=DecimalField())
-        )[
-            "total_costs"
-        ]
+        )["total_costs"]
 
     # pylint: disable=too-many-positional-arguments, duplicate-code
     def aggregate_ref_type(
@@ -224,8 +220,8 @@ class CorporationWalletManager(models.Manager["CorporationWalletJournalEntry"]):
         self, owner: "CorporationOwner", force_refresh: bool = False
     ) -> None:
         """Fetch wallet journal entries from ESI data."""
-        # AA Ledger
         # pylint: disable=import-outside-toplevel
+        # AA Ledger
         from ledger.models.corporationaudit import CorporationWalletDivision
 
         req_scopes = [
