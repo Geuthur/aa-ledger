@@ -138,9 +138,7 @@ class TestCharacterJournalManagerAnnotations(AuthTestCase):
 
     def test_annotate_bounty_income(self):
         """ "Test annotating bounty income."""
-        qs = (
-            self.journal_entry.character.ledger_character_journal.all().annotate_bounty_income()
-        )
+        qs = self.journal_entry.character.ledger_character_journal.all().annotate_bounty_income()
         for obj in qs:
             self.assertTrue(
                 hasattr(obj, "bounty_income"),
@@ -150,9 +148,7 @@ class TestCharacterJournalManagerAnnotations(AuthTestCase):
 
     def test_annotate_miscellaneous_income(self):
         """Test annotating miscellaneous income."""
-        qs = (
-            self.journal_entry.character.ledger_character_journal.all().annotate_miscellaneous()
-        )
+        qs = self.journal_entry.character.ledger_character_journal.all().annotate_miscellaneous()
         for obj in qs:
             self.assertTrue(
                 hasattr(obj, "miscellaneous"),
@@ -174,23 +170,17 @@ class TestCharacterJournalManagerAggregate(AuthTestCase):
 
     def test_aggregate_bounty(self):
         """Test aggregating bounty income."""
-        result = (
-            self.journal_entry.character.ledger_character_journal.all().aggregate_bounty()
-        )
+        result = self.journal_entry.character.ledger_character_journal.all().aggregate_bounty()
         self.assertEqual(result, 0)
 
     def test_aggregate_costs(self):
         """Test aggregating costs."""
-        result = (
-            self.journal_entry.character.ledger_character_journal.all().aggregate_costs()
-        )
+        result = self.journal_entry.character.ledger_character_journal.all().aggregate_costs()
         self.assertEqual(result, 0)
 
     def test_aggregate_miscellaneous(self):
         """Test aggregating miscellaneous income."""
-        result = (
-            self.journal_entry.character.ledger_character_journal.all().aggregate_miscellaneous()
-        )
+        result = self.journal_entry.character.ledger_character_journal.all().aggregate_miscellaneous()
         self.assertEqual(result, 1000.00)
 
     def test_aggregate_ref_type(self):

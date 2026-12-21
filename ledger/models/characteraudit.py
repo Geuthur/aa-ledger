@@ -50,8 +50,8 @@ class CharacterOwner(UpdateManagerMixin, models.Model):
     update_status_model = "CharacterUpdateStatus"
 
     if TYPE_CHECKING:
-        # AA Ledger
         # pylint: disable=import-outside-toplevel
+        # AA Ledger
         from ledger.managers.character_planetary_manager import (
             CharacterPlanetManager,
             PlanetDetailsManager,

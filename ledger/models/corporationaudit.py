@@ -200,7 +200,6 @@ class CorporationWalletDivision(models.Model):
 
 
 class CorporationWalletJournalEntry(WalletJournalEntry):
-
     objects: CorporationWalletManager = CorporationWalletManager()
 
     # pylint: disable=duplicate-code

@@ -22,7 +22,7 @@ class TestAuthHooks(AuthTestCase):
         cls.html_menu = f"""
             <li class="d-flex flex-wrap m-2 p-2 pt-0 pb-0 mt-0 mb-0 me-0 pe-0">
                 <i class="nav-link fas fa-book fa-fw fa-fw align-self-center me-3 active"></i>
-                <a class="nav-link flex-fill align-self-center me-auto active" href="{reverse('ledger:index')}">
+                <a class="nav-link flex-fill align-self-center me-auto active" href="{reverse("ledger:index")}">
                     Ledger
                 </a>
             </li>
