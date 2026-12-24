@@ -28,6 +28,8 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.3.2] - 2026-12-24
+
 ### Fixed
 
 - Character Ledger: the wallet balance was always 0 ISK; it is now fetched from ESI with the wallet journal and left out until the first fetch
@@ -1790,5 +1792,6 @@ https://github.com/geuthur/aa-ledger/compare/v0.4.0...v0.4.1
 [5.2.0]: https://github.com/Geuthur/aa-ledger/compare/v5.1.2...v5.2.0 "v5.2.0"
 [5.3.0]: https://github.com/Geuthur/aa-ledger/compare/v5.2.0...v5.3.0 "v5.3.0"
 [5.3.1]: https://github.com/Geuthur/aa-ledger/compare/v5.3.0...v5.3.1 "v5.3.1"
-[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.3.1...HEAD "In Development"
+[5.3.2]: https://github.com/Geuthur/aa-ledger/compare/v5.3.1...v5.3.2 "v5.3.2"
+[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.3.2...HEAD "In Development"
 [report any issues]: https://github.com/Geuthur/aa-ledger/issues "report any issues"

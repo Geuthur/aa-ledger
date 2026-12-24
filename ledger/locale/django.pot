@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-ledger/\n"
-"POT-Creation-Date: 2026-12-20 17:40+0100\n"
+"POT-Creation-Date: 2026-12-24 23:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -96,28 +96,28 @@ msgstr ""
 msgid "Permission Denied"
 msgstr ""
 
-#: ledger/api/character.py:87 ledger/api/character.py:417
+#: ledger/api/character.py:87 ledger/api/character.py:420
 msgid "Character not found in Ledger."
 msgstr ""
 
-#: ledger/api/character.py:92 ledger/api/character.py:422
+#: ledger/api/character.py:92 ledger/api/character.py:425
 msgid "You do not have permission to view this character."
 msgstr ""
 
-#: ledger/api/character.py:332
+#: ledger/api/character.py:335
 msgid "Income from"
 msgstr ""
 
-#: ledger/api/character.py:332
+#: ledger/api/character.py:335
 msgid "Cost from"
 msgstr ""
 
-#: ledger/api/character.py:340
+#: ledger/api/character.py:343
 #, python-format
 msgid "%(kind)s %(category)s"
 msgstr ""
 
-#: ledger/api/character.py:369
+#: ledger/api/character.py:372
 msgid "Mining Income"
 msgstr ""
 
@@ -237,8 +237,8 @@ msgid "Costs"
 msgstr ""
 
 #: ledger/helpers/billboard.py:46
-#: ledger/managers/corporation_journal_manager.py:411
-#: ledger/managers/corporation_journal_manager.py:435
+#: ledger/managers/corporation_journal_manager.py:407
+#: ledger/managers/corporation_journal_manager.py:431
 msgid "Unknown"
 msgstr ""
 
@@ -250,95 +250,95 @@ msgstr ""
 msgid "Contract"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:203
+#: ledger/helpers/ref_type.py:204
 msgid "Corporation & Alliance"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:205
+#: ledger/helpers/ref_type.py:206
 msgid "Corporation Withdrawal"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:206
+#: ledger/helpers/ref_type.py:207
 msgid "Store & Cosmetics"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:207
+#: ledger/helpers/ref_type.py:208
 msgid "Goals & Achievements"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:208
+#: ledger/helpers/ref_type.py:209
 msgid "Donation"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:209
+#: ledger/helpers/ref_type.py:210
 msgid "HyperNet & Duels"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:210
+#: ledger/helpers/ref_type.py:211
 msgid "CONCORD & Fines"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:211
+#: ledger/helpers/ref_type.py:212
 msgid "Corporation Projects & Freelance"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:212
+#: ledger/helpers/ref_type.py:213
 msgid "Incursion & Insurgency"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:213
+#: ledger/helpers/ref_type.py:214
 msgid "Insurance"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:214
+#: ledger/helpers/ref_type.py:215
 msgid "LP Store"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:215
+#: ledger/helpers/ref_type.py:216
 msgid "Market"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:216
+#: ledger/helpers/ref_type.py:217
 msgid "Missions"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:217
+#: ledger/helpers/ref_type.py:218
 msgid "Planetary Interaction"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:218
+#: ledger/helpers/ref_type.py:219
 msgid "Player Trading"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:219
+#: ledger/helpers/ref_type.py:220
 msgid "Industry"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:220
+#: ledger/helpers/ref_type.py:221
 msgid "Project Discovery"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:221
+#: ledger/helpers/ref_type.py:222
 msgid "Skills"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:222
+#: ledger/helpers/ref_type.py:223
 msgid "Structures & Sovereignty"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:223
+#: ledger/helpers/ref_type.py:224
 msgid "Traveling & Clones"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:224
+#: ledger/helpers/ref_type.py:225
 msgid "War"
 msgstr ""
 
-#: ledger/helpers/ref_type.py:225
+#: ledger/helpers/ref_type.py:226
 msgid "Undefined"
 msgstr ""
 
-#: ledger/managers/corporation_journal_manager.py:409
+#: ledger/managers/corporation_journal_manager.py:405
 msgid "Master Wallet"
 msgstr ""
 
