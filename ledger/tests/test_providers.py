@@ -41,6 +41,7 @@ class TestEsiClient(NoSocketsTestCase):
         client = esi.client
         # then
         self.assertTrue(hasattr(client.Market, "GetMarketsPrices"))
+        self.assertTrue(hasattr(client.Wallet, "GetCharactersCharacterIdWallet"))
 
 
 class TestIsRetryableEsiError(NoSocketsTestCase):

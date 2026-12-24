@@ -196,7 +196,10 @@ class ApiEndpoints:
         return character_ledger_list, BillboardSchema(
             chord_chart=BillboardSystem().create_billboards(character_ledger_list),
             finance=build_finance(
-                journal=wallet_journal, filters=filters, balance=float(balance or 0)
+                journal=wallet_journal,
+                filters=filters,
+                # Without a fetched balance the frontend leaves it out
+                balance=float(balance) if balance is not None else None,
             ),
         )
 

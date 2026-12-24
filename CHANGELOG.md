@@ -28,8 +28,14 @@ Section Order:
 
 <!-- Your changes go here -->
 
+### Fixed
+
+- Character Ledger: the wallet balance was always 0 ISK; it is now fetched from ESI with the wallet journal and left out until the first fetch
+- Finance report: shares below 1 % are shown with decimals instead of 0 %
+
 ### Changed
 
+- Finance report: the PvE share also counts incursions and missions
 - [CHANGE] CI: pull requests test the required combinations and Python 3.14 (6 jobs instead of 17); all combinations, Alliance Auth 6 and the migration check run weekly, by hand and in release pull requests
 - [CHANGE] Ruff replaces flake8, isort, black, pyupgrade, yesqa, black-disable-checker, pygrep-hooks and the pre-commit hooks `check-ast`, `debug-statements` and `check-builtin-literals`; `.flake8` and `.isort.cfg` move to `.ruff.toml`; pylint runs on all CPU cores (`--jobs=0`)
 

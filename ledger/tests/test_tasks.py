@@ -53,6 +53,7 @@ from ledger.tests import AuthTestCase
 from ledger.tests.testdata.esi import (
     clear_esi_limits,
     markets_prices_url,
+    mock_wallet_balance,
     wallet_journal_url,
 )
 from ledger.tests.testdata.factory import (
@@ -471,6 +472,7 @@ class TestUpdateCharacterEsiRetry(AuthTestCase):
             with self.subTest(status_code=status_code), pook.use():
                 # Test Data
                 mock_retry.reset_mock()
+                mock_wallet_balance(self.owner)
                 pook.get(
                     wallet_journal_url(self.owner),
                     reply=status_code,
@@ -487,6 +489,7 @@ class TestUpdateCharacterEsiRetry(AuthTestCase):
     @pook.on
     def test_should_retry_on_the_esi_error_limit(self, mock_retry):
         # Test Data
+        mock_wallet_balance(self.owner)
         pook.get(
             wallet_journal_url(self.owner),
             reply=420,
@@ -517,6 +520,7 @@ class TestUpdateCharacterEsiRetry(AuthTestCase):
     @patch("esi.app_settings.ESI_SERVER_ERROR_MAX_RETRIES", 1)
     def test_should_retry_on_request_errors(self, mock_retry):
         # Test Data
+        mock_wallet_balance(self.owner)
         pook.get(wallet_journal_url(self.owner)).error(
             ConnectionError("Connection reset")
         )
@@ -548,6 +552,7 @@ class TestUpdateCharacterEsiRetry(AuthTestCase):
         for status_code in [HTTPStatus.INTERNAL_SERVER_ERROR, HTTPStatus.NOT_FOUND]:
             with self.subTest(status_code=status_code), pook.use():
                 # Test Data
+                mock_wallet_balance(self.owner)
                 pook.get(
                     wallet_journal_url(self.owner),
                     reply=status_code,

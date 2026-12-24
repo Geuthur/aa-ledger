@@ -60,6 +60,34 @@ describe("FinanceBreakdown", () => {
     expect(screen.queryByText("Wallet divisions")).not.toBeInTheDocument();
   });
 
+  it("counts incursions and missions as PvE and shows small shares with decimals", () => {
+    // Test Data
+    const categories = [
+      { category: "BOUNTY", label: "Bounty", income: 10, costs: 0 },
+      { category: "ESS", label: "ESS", income: 6, costs: 0 },
+      { category: "INCURSION", label: "Incursion & Insurgency", income: 50, costs: 0 },
+      { category: "MISSION_REWARD", label: "Missions", income: 4, costs: 0 },
+      { category: "MARKET", label: "Market", income: 9930, costs: 0 },
+    ];
+
+    // Test Action
+    render(<FinanceBreakdown finance={finance({ categories })} />);
+
+    // Expected Result
+    expect(screen.getByText("0.7%")).toBeInTheDocument();
+    expect(screen.getByText(/0\.06%/)).toBeInTheDocument();
+    expect(screen.getByText(/99%/)).toBeInTheDocument();
+  });
+
+  it("leaves out the wallet balance before it was fetched", () => {
+    // Test Action
+    render(<FinanceBreakdown finance={finance({ balance: null })} />);
+
+    // Expected Result
+    expect(screen.queryByText("Wallet balance")).not.toBeInTheDocument();
+    expect(screen.getByText("Net result")).toBeInTheDocument();
+  });
+
   it("shows the divisions table of a corporation", () => {
     // Test Data
     const divisions = [

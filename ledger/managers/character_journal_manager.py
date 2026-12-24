@@ -9,6 +9,7 @@ from django.db.models.functions import Coalesce
 
 # Alliance Auth
 from esi.errors import TokenError
+from esi.exceptions import HTTPNotModified
 
 # AA Ledger
 from ledger.app_settings import LEDGER_BULK_BATCH_SIZE
@@ -19,6 +20,7 @@ from ledger.providers import esi, logger
 
 if TYPE_CHECKING:
     # Alliance Auth
+    from esi.models import Token
     from esi.stubs import CharactersCharacterIdWalletJournalGetItem
 
     # AA Ledger
@@ -293,6 +295,9 @@ class CharacterWalletManager(models.Manager["CharacterWalletJournalEntryContext"
         req_scopes = ["esi-wallet.read_character_wallet.v1"]
         token = owner.get_token(scopes=req_scopes)
 
+        # First, because an unchanged journal (HTTP 304) ends the section
+        self._update_balance(owner=owner, token=token, force_refresh=force_refresh)
+
         operation = esi.client.Wallet.GetCharactersCharacterIdWalletJournal(
             character_id=owner.eve_character.character_id,
             token=token,
@@ -303,6 +308,26 @@ class CharacterWalletManager(models.Manager["CharacterWalletJournalEntryContext"
         )
 
         self._update_or_create_objs(character=owner, objs=journal_items)
+
+    def _update_balance(
+        self, owner: "CharacterOwner", token: "Token", force_refresh: bool
+    ) -> None:
+        """Fetch the wallet balance from ESI and store it on the owner."""
+        operation = esi.client.Wallet.GetCharactersCharacterIdWallet(
+            character_id=owner.eve_character.character_id,
+            token=token,
+        )
+        try:
+            balance = operation.result(
+                # Without a stored balance an unchanged one is needed as well
+                use_etag=owner.balance is not None,
+                force_refresh=force_refresh,
+            )
+        except HTTPNotModified:
+            return
+
+        owner.balance = Decimal(str(balance))
+        owner.save(update_fields=["balance"])
 
     @transaction.atomic()
     def _update_or_create_objs(
