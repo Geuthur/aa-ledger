@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 // AA Ledger
 import type { FinanceCategorySchema, FinanceSchema } from "@/Api/schema";
-import { formatAmount } from "@/Utils/finance";
+import { formatAmount, formatShare } from "@/Utils/finance";
 import { amountClass } from "@/Utils/ledger";
 
 export interface FinanceBreakdownProps {
@@ -17,7 +17,7 @@ export interface FinanceBreakdownProps {
 const MAX_CATEGORIES = 6;
 
 /** Categories of PvE income, shown as share of all income. */
-const PVE_CATEGORIES = ["BOUNTY", "ESS"];
+const PVE_CATEGORIES = ["BOUNTY", "ESS", "INCURSION", "MISSION_REWARD"];
 
 /**
  * Categories with an amount in the field, largest first. Beyond `MAX_CATEGORIES`
@@ -46,6 +46,7 @@ interface CategoryBarsProps {
 }
 
 function CategoryBars({ title, rows, field, variant, emptyText, otherLabel }: CategoryBarsProps) {
+  const { i18n } = useTranslation();
   const total = rows.reduce((sum, row) => sum + row[field], 0);
   const sorted = topCategories(rows, field, otherLabel);
 
@@ -60,13 +61,13 @@ function CategoryBars({ title, rows, field, variant, emptyText, otherLabel }: Ca
       ) : (
         <div className="d-flex flex-column gap-2">
           {sorted.map((row) => {
-            const share = total > 0 ? Math.round((row[field] / total) * 100) : 0;
+            const share = total > 0 ? (row[field] / total) * 100 : 0;
             return (
               <div key={row.category}>
                 <div className="d-flex justify-content-between gap-2 small mb-1">
                   <span>{row.label}</span>
                   <span className="text-muted text-nowrap">
-                    {formatAmount(row[field])} · {share}%
+                    {formatAmount(row[field])} · {formatShare(row[field], total, i18n.language)}
                   </span>
                 </div>
                 <ProgressBar now={share} variant={variant} style={{ height: 8 }} aria-label={row.label} />
@@ -80,12 +81,11 @@ function CategoryBars({ title, rows, field, variant, emptyText, otherLabel }: Ca
 }
 
 function WalletCard({ finance }: FinanceBreakdownProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const totalIncome = finance.categories.reduce((sum, c) => sum + c.income, 0);
   const pveIncome = finance.categories
     .filter((c) => PVE_CATEGORIES.includes(c.category))
     .reduce((sum, c) => sum + c.income, 0);
-  const pveShare = totalIncome > 0 ? Math.round((pveIncome / totalIncome) * 100) : 0;
 
   return (
     <Card className="bg-dark border-secondary h-100 p-3 shadow-sm">
@@ -103,8 +103,8 @@ function WalletCard({ finance }: FinanceBreakdownProps) {
         </div>
         <div>
           <div className="text-muted small">{t("PvE share")}</div>
-          <h4 className="fw-bold mb-0">{pveShare}%</h4>
-          <div className="text-muted small">{t("Bounty and ESS of all income")}</div>
+          <h4 className="fw-bold mb-0">{formatShare(pveIncome, totalIncome, i18n.language)}</h4>
+          <div className="text-muted small">{t("Bounty, ESS, incursions and missions of all income")}</div>
         </div>
       </div>
     </Card>

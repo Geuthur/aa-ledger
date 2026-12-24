@@ -187,3 +187,16 @@ class TestCharacterLedgerFinance(AuthTestCase):
             [row["category"] for row in finance["categories"]], ["BOUNTY", "SKILL"]
         )
         self.assertEqual(finance["divisions"], [])
+
+    def test_should_return_no_balance_before_the_first_fetch(self):
+        # Test Data
+        self.owner.balance = None
+        self.owner.save()
+        self.client.force_login(self.user)
+
+        # Test Action
+        response = self.client.get(self.url, {"year": 2026})
+
+        # Expected Result
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertIsNone(response.json()["billboard"]["finance"]["balance"])

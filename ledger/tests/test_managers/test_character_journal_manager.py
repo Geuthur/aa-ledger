@@ -1,4 +1,5 @@
 # Standard Library
+from decimal import Decimal
 from http import HTTPStatus
 from unittest.mock import MagicMock, patch
 
@@ -12,6 +13,7 @@ from ledger.tests.testdata.factory import (
     CharacterJournalFactory,
     CharacterOwnerFactory,
     EveEntityFactory,
+    UserMainFactory,
 )
 
 MODULE_PATH = "ledger.managers.character_journal_manager"
@@ -45,6 +47,11 @@ class TestCharacterJournalManager(AuthTestCase):
         EveEntityFactory(eve_id=1001)
         EveEntityFactory(eve_id=1002)
         EveEntityFactory(eve_id=2001)
+        pook.get(
+            f"https://esi.evetech.net/characters/{self.user_character.character_id}/wallet",
+            reply=HTTPStatus.OK,
+            response_json=29500.01,
+        )
         pook.get(
             f"https://esi.evetech.net/characters/{self.user_character.character_id}/wallet/journal",
             reply=HTTPStatus.OK,
@@ -123,6 +130,82 @@ class TestCharacterJournalManager(AuthTestCase):
 
         obj = self.audit.ledger_character_journal.get(entry_id=16)
         self.assertEqual(obj.amount, 10000)
+
+
+class TestCharacterWalletBalance(AuthTestCase):
+    """Test fetching the wallet balance with the wallet journal section."""
+
+    def setUp(self):
+        super().setUp()
+        user = UserMainFactory()
+        self.owner = CharacterOwnerFactory(user=user, balance=None)
+        self.url = (
+            "https://esi.evetech.net/characters/"
+            f"{user.profile.main_character.character_id}/wallet"
+        )
+
+    def _mock_esi(self, balance: float | None):
+        """Answer the balance (`None` for HTTP 304) and an empty journal."""
+        if balance is None:
+            pook.get(self.url, reply=HTTPStatus.NOT_MODIFIED)
+        else:
+            pook.get(
+                self.url,
+                reply=HTTPStatus.OK,
+                response_headers={"ETag": '"balance"'},
+                response_json=balance,
+            )
+        pook.get(
+            f"{self.url}/journal",
+            reply=HTTPStatus.OK,
+            response_headers={"X-Pages": "1"},
+            response_json=[],
+        )
+
+    @pook.on
+    def test_should_store_balance(self):
+        # Test Data
+        self._mock_esi(29500.01)
+
+        # Test Action
+        result = self.owner.update_wallet_journal(force_refresh=False)
+
+        # Expected Result
+        self.assertTrue(result.is_updated)
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.balance, Decimal("29500.01"))
+
+    @pook.on
+    def test_should_keep_balance_and_update_journal_when_not_modified(self):
+        # Test Data
+        self.owner.balance = Decimal("100.50")
+        self.owner.save()
+        self._mock_esi(None)
+
+        # Test Action
+        result = self.owner.update_wallet_journal(force_refresh=False)
+
+        # Expected Result
+        self.assertTrue(result.is_updated)
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.balance, Decimal("100.50"))
+
+    @pook.on
+    def test_should_store_unchanged_balance_when_none_is_stored(self):
+        # Test Data
+        self._mock_esi(500)
+        self.owner.update_wallet_journal(force_refresh=False)
+        self.owner.balance = None
+        self.owner.save()
+        pook.reset()
+        self._mock_esi(500)
+
+        # Test Action
+        self.owner.update_wallet_journal(force_refresh=False)
+
+        # Expected Result
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.balance, Decimal("500"))
 
 
 class TestCharacterJournalManagerAnnotations(AuthTestCase):
