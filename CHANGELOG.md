@@ -28,9 +28,11 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.3.3] - 2026-12-27
+
 ### Changed
 
-- [CHANGE] The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
+- The translation scanner strips TypeScript with Vite; the unmaintained `i18next-scanner-typescript` is removed
 
 ## [5.3.2] - 2026-12-24
 
@@ -1797,5 +1799,6 @@ https://github.com/geuthur/aa-ledger/compare/v0.4.0...v0.4.1
 [5.3.0]: https://github.com/Geuthur/aa-ledger/compare/v5.2.0...v5.3.0 "v5.3.0"
 [5.3.1]: https://github.com/Geuthur/aa-ledger/compare/v5.3.0...v5.3.1 "v5.3.1"
 [5.3.2]: https://github.com/Geuthur/aa-ledger/compare/v5.3.1...v5.3.2 "v5.3.2"
-[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.3.2...HEAD "In Development"
+[5.3.3]: https://github.com/Geuthur/aa-ledger/compare/v5.3.2...v5.3.3 "v5.3.3"
+[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.3.3...HEAD "In Development"
 [report any issues]: https://github.com/Geuthur/aa-ledger/issues "report any issues"
