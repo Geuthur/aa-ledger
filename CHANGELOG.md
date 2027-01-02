@@ -28,9 +28,11 @@ Section Order:
 
 <!-- Your changes go here -->
 
+## [5.4.0] - 2027-01-02
+
 ### Fixed
 
-- Development dependencies: `minimatch` 11.0.10 → 11.0.31 in both lockfiles (Dependabot alert GHSA-p9q2-3w37-w9wr, CPU DoS); the app itself is not affected
+- Development dependencies: `minimatch` 11.0.10 → 11.0.31 in both lockfiles (Dependabot alert GHSA-p9q2-3w37-w9wr, CPU DoS) and `js-yaml` 4.3.2 → 4.3.3; the app itself is not affected
 
 ### Changed
 
@@ -1808,5 +1810,6 @@ https://github.com/geuthur/aa-ledger/compare/v0.4.0...v0.4.1
 [5.3.1]: https://github.com/Geuthur/aa-ledger/compare/v5.3.0...v5.3.1 "v5.3.1"
 [5.3.2]: https://github.com/Geuthur/aa-ledger/compare/v5.3.1...v5.3.2 "v5.3.2"
 [5.3.3]: https://github.com/Geuthur/aa-ledger/compare/v5.3.2...v5.3.3 "v5.3.3"
-[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.3.3...HEAD "In Development"
+[5.4.0]: https://github.com/Geuthur/aa-ledger/compare/v5.3.3...v5.4.0 "v5.4.0"
+[in development]: https://github.com/Geuthur/aa-ledger/compare/v5.4.0...HEAD "In Development"
 [report any issues]: https://github.com/Geuthur/aa-ledger/issues "report any issues"
