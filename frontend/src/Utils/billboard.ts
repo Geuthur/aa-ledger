@@ -86,9 +86,6 @@ export function buildChordMatrix(billboard?: BillboardData | null, otherLabel = 
 
 export interface ChordLabel {
   index: number;
-  /** Anchor on the circle. */
-  anchorX: number;
-  anchorY: number;
   x: number;
   y: number;
   side: "left" | "right";
@@ -102,22 +99,29 @@ export function placeChordLabels(angles: number[], radius: number, lineHeight: n
   const labels = angles.map((angle, index): ChordLabel => {
     const x = radius * Math.sin(angle);
     const y = -radius * Math.cos(angle);
-    return { index, anchorX: x, anchorY: y, x, y, side: x >= 0 ? "right" : "left" };
+    return { index, x, y, side: x >= 0 ? "right" : "left" };
   });
   for (const side of ["right", "left"] as const) {
     const column = labels.filter((label) => label.side === side).sort((a, b) => a.y - b.y);
+    // Spread crowded labels evenly up and down: the mean of pushing all down and pushing all up.
+    const down: number[] = [];
+    const up: number[] = [];
+    for (let i = 0; i < column.length; i++) down[i] = i ? Math.max(column[i].y, down[i - 1] + lineHeight) : column[i].y;
+    for (let i = column.length - 1; i >= 0; i--)
+      up[i] = i < column.length - 1 ? Math.min(column[i].y, up[i + 1] - lineHeight) : column[i].y;
     column.forEach((label, i) => {
-      if (i > 0) label.y = Math.max(label.y, column[i - 1].y + lineHeight);
+      // Not above the circle, and below the previous label.
+      label.y = Math.max((down[i] + up[i]) / 2, i ? column[i - 1].y + lineHeight : -radius);
     });
-    // Labels pushed below the circle move up again, as far as the others allow.
+    // Labels below the circle move up again.
     for (let i = column.length - 1; i >= 0; i--) {
-      const limit = i === column.length - 1 ? radius : column[i + 1].y - lineHeight;
+      const limit = i < column.length - 1 ? column[i + 1].y - lineHeight : radius;
       column[i].y = Math.min(column[i].y, limit);
     }
     for (const label of column) {
-      // Follow the circle at the new height, never closer to the centre than the anchor.
+      // Follow the circle at the new height, never closer to the centre than before.
       const edge = Math.sqrt(Math.max(0, radius ** 2 - label.y ** 2));
-      label.x = Math.max(Math.abs(label.anchorX), edge) * (side === "right" ? 1 : -1);
+      label.x = Math.max(Math.abs(label.x), edge) * (side === "right" ? 1 : -1);
     }
   }
   return labels;

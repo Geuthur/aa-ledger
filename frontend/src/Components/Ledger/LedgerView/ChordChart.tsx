@@ -18,7 +18,7 @@ import { useAnimationProgress, prefersReducedMotion } from "@/Hooks/useAnimation
 import { buildChordMatrix, placeChordLabels } from "@/Utils/billboard";
 import type { ChordKind } from "@/Utils/billboard";
 
-const WIDTH = 660;
+const WIDTH = 720;
 const HEIGHT = 410;
 const OUTER_RADIUS = 170;
 const INNER_RADIUS = OUTER_RADIUS - 10;
@@ -29,7 +29,7 @@ const BRACKET_GAP = 4;
 const BRACKET_WIDTH = 4;
 const LABEL_RADIUS = OUTER_RADIUS + BRACKET_GAP + BRACKET_WIDTH + 8;
 const LABEL_HEIGHT = 16;
-const LABEL_MAX_LENGTH = 22;
+const LABEL_MAX_LENGTH = 24;
 
 const INCOME_COLORS = ["#2e7d32", "#43a047", "#81c784", "#558b2f", "#66bb6a", "#a5d6a7", "#9ccc65", "#388e3c"];
 const COSTS_COLORS = ["#e05252", "#c62828", "#ef9a9a", "#d8643c", "#b83a5a", "#f07c6c", "#a93226", "#f4b6a6"];
@@ -220,16 +220,6 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
               {renderTooltip(
                 `${names[group.index]}: ${formatIsk(group.value)}`,
                 <path d={arcPath(group)} fill={colors[group.index]} />,
-              )}
-              {Math.abs(label.y - label.anchorY) > LABEL_HEIGHT / 2 && (
-                <line
-                  x1={label.anchorX}
-                  y1={label.anchorY}
-                  x2={label.x + direction * 3}
-                  y2={label.y}
-                  stroke="currentColor"
-                  strokeOpacity={0.4 * progress}
-                />
               )}
               <text
                 x={label.x + direction * 6}
