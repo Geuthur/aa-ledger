@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AA Ledger\n"
 "Report-Msgid-Bugs-To: https://weblate.geuthur.de/projects/allianceauth/aa-ledger/\n"
-"POT-Creation-Date: 2026-12-27 19:14+0100\n"
+"POT-Creation-Date: 2027-01-02 11:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,11 +84,11 @@ msgstr ""
 msgid "%(name)s successfully deleted"
 msgstr ""
 
-#: ledger/api/alliance.py:85 ledger/api/alliance.py:255
+#: ledger/api/alliance.py:85 ledger/api/alliance.py:259
 msgid "Alliance not found in Ledger."
 msgstr ""
 
-#: ledger/api/alliance.py:90 ledger/api/alliance.py:260
+#: ledger/api/alliance.py:90 ledger/api/alliance.py:264
 msgid "You do not have permission to view this alliance."
 msgstr ""
 
@@ -96,36 +96,36 @@ msgstr ""
 msgid "Permission Denied"
 msgstr ""
 
-#: ledger/api/character.py:87 ledger/api/character.py:420
+#: ledger/api/character.py:87 ledger/api/character.py:426
 msgid "Character not found in Ledger."
 msgstr ""
 
-#: ledger/api/character.py:92 ledger/api/character.py:425
+#: ledger/api/character.py:92 ledger/api/character.py:431
 msgid "You do not have permission to view this character."
 msgstr ""
 
-#: ledger/api/character.py:335
+#: ledger/api/character.py:341
 msgid "Income from"
 msgstr ""
 
-#: ledger/api/character.py:335
+#: ledger/api/character.py:341
 msgid "Cost from"
 msgstr ""
 
-#: ledger/api/character.py:343
+#: ledger/api/character.py:349
 #, python-format
 msgid "%(kind)s %(category)s"
 msgstr ""
 
-#: ledger/api/character.py:372
+#: ledger/api/character.py:378
 msgid "Mining Income"
 msgstr ""
 
-#: ledger/api/corporation.py:97 ledger/api/corporation.py:500
+#: ledger/api/corporation.py:97 ledger/api/corporation.py:521
 msgid "Corporation not found in Ledger."
 msgstr ""
 
-#: ledger/api/corporation.py:102 ledger/api/corporation.py:505
+#: ledger/api/corporation.py:102 ledger/api/corporation.py:526
 msgid "You do not have permission to view this corporation."
 msgstr ""
 
@@ -214,29 +214,27 @@ msgstr ""
 msgid "Notification toggled successfully."
 msgstr ""
 
-#: ledger/helpers/billboard.py:41 ledger/helpers/billboard.py:48
-#: ledger/helpers/ref_type.py:198
+#: ledger/helpers/billboard.py:73 ledger/helpers/ref_type.py:198
 msgid "Bounty"
 msgstr ""
 
-#: ledger/helpers/billboard.py:42 ledger/helpers/billboard.py:49
-#: ledger/helpers/ref_type.py:199
+#: ledger/helpers/billboard.py:74 ledger/helpers/ref_type.py:199
 msgid "ESS"
 msgstr ""
 
-#: ledger/helpers/billboard.py:43 ledger/helpers/billboard.py:50
+#: ledger/helpers/billboard.py:75
 msgid "Mining"
 msgstr ""
 
-#: ledger/helpers/billboard.py:44 ledger/helpers/billboard.py:51
+#: ledger/helpers/billboard.py:76
 msgid "Miscellaneous"
 msgstr ""
 
-#: ledger/helpers/billboard.py:45 ledger/helpers/billboard.py:52
+#: ledger/helpers/billboard.py:77
 msgid "Costs"
 msgstr ""
 
-#: ledger/helpers/billboard.py:46
+#: ledger/helpers/billboard.py:78
 #: ledger/managers/corporation_journal_manager.py:407
 #: ledger/managers/corporation_journal_manager.py:431
 msgid "Unknown"
