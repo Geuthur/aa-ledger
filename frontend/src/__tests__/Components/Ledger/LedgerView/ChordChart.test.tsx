@@ -18,10 +18,14 @@ const withCosts = {
   series: [...billboard.series, { from: "Bob", to: "Costs", value: 30, kind: "costs" }],
 };
 
-const mockReducedMotion = (reduced: boolean) => {
+const mockReducedMotion = (reduced: boolean, phone = false) => {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn().mockReturnValue({ matches: reduced, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+    vi.fn((query: string) => ({
+      matches: query.includes("reduced-motion") ? reduced : phone,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
   );
 };
 
@@ -245,6 +249,18 @@ describe("ChordChart", () => {
     // Expected Result
     expect(ribbons(container)).toHaveLength(1);
     expect(ribbons(container)[0]).toHaveAttribute("fill", "#e05252");
+  });
+
+  it("draws larger and shorter labels on a phone", () => {
+    // Test Data
+    const long = { categories: [], series: [{ from: "Alice", to: "Incursion & Insurgency", value: 1, kind: "income" }] };
+    mockReducedMotion(true, true);
+
+    // Test Action
+    render(<ChordChart billboard={long} />);
+
+    // Expected Result
+    expect(screen.getByText("Incursion &…", { selector: "text" })).toHaveAttribute("font-size", "22");
   });
 
   it("groups the legend into income, costs and sources", () => {

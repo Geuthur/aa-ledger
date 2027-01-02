@@ -15,11 +15,14 @@ import { useTranslation } from "react-i18next";
 // AA Ledger
 import type { BillboardData } from "@/Api/schema";
 import { useAnimationProgress, prefersReducedMotion } from "@/Hooks/useAnimationProgress";
+import { useMediaQuery } from "@/Hooks/useMediaQuery";
 import { buildChordMatrix, placeChordLabels } from "@/Utils/billboard";
 import type { ChordKind } from "@/Utils/billboard";
 
-const WIDTH = 720;
-const HEIGHT = 410;
+// The circle keeps its size in both layouts. On a phone the drawing shrinks to half its
+// size, so the labels are drawn larger there and get shortened earlier.
+const WIDE_LAYOUT = { width: 720, height: 410, fontSize: 13, lineHeight: 16, maxLength: 24 };
+const PHONE_LAYOUT = { width: 670, height: 430, fontSize: 22, lineHeight: 25, maxLength: 12 };
 const OUTER_RADIUS = 170;
 const INNER_RADIUS = OUTER_RADIUS - 10;
 const HOVER_POP = 6;
@@ -28,8 +31,6 @@ const BULLET_RADIUS = 5;
 const BRACKET_GAP = 4;
 const BRACKET_WIDTH = 4;
 const LABEL_RADIUS = OUTER_RADIUS + BRACKET_GAP + BRACKET_WIDTH + 8;
-const LABEL_HEIGHT = 16;
-const LABEL_MAX_LENGTH = 24;
 
 const INCOME_COLORS = ["#2e7d32", "#43a047", "#81c784", "#558b2f", "#66bb6a", "#a5d6a7", "#9ccc65", "#388e3c"];
 const COSTS_COLORS = ["#e05252", "#c62828", "#ef9a9a", "#d8643c", "#b83a5a", "#f07c6c", "#a93226", "#f4b6a6"];
@@ -38,7 +39,7 @@ const COSTS_COLOR = "#e05252";
 
 type Active = { kind: "group"; index: number } | { kind: "ribbon"; key: string } | null;
 
-const shorten = (name: string) => (name.length > LABEL_MAX_LENGTH ? `${name.slice(0, LABEL_MAX_LENGTH - 1)}…` : name);
+const shorten = (name: string, maxLength: number) => (name.length > maxLength ? `${name.slice(0, maxLength - 1)}…` : name);
 
 const ribbonKey = (chord: Chord) => `${chord.source.index}-${chord.target.index}`;
 
@@ -82,6 +83,7 @@ interface ChordDiagramProps {
 
 /** Arcs grow, ribbons fade in, bullets flow along the links and hovering highlights the connected flows, like the former amCharts diagram. */
 function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }: ChordDiagramProps) {
+  const layout = useMediaQuery("(max-width: 575.98px)") ? PHONE_LAYOUT : WIDE_LAYOUT;
   const progress = useAnimationProgress();
   const [active, setActive] = useState<Active>(null);
   const animateBullets = !prefersReducedMotion();
@@ -122,7 +124,7 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
   const labels = placeChordLabels(
     chords.groups.map((group) => (group.startAngle + group.endAngle) / 2),
     LABEL_RADIUS,
-    LABEL_HEIGHT,
+    layout.lineHeight,
   );
 
   const ribbonOpacity = (chord: Chord) => {
@@ -154,7 +156,7 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
       {title && <figcaption className="fw-bold text-center">{title}</figcaption>}
       {summary}
       <svg
-        viewBox={`${-WIDTH / 2} ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`}
+        viewBox={`${-layout.width / 2} ${-layout.height / 2} ${layout.width} ${layout.height}`}
         role="img"
         aria-label={title}
         className="w-100 lg-chord-svg"
@@ -226,11 +228,11 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
                 y={label.y}
                 textAnchor={direction === 1 ? "start" : "end"}
                 dominantBaseline="middle"
-                fontSize={13}
+                fontSize={layout.fontSize}
                 fill="currentColor"
                 fillOpacity={progress}
               >
-                {shorten(names[group.index])}
+                {shorten(names[group.index], layout.maxLength)}
               </text>
             </g>
           );
