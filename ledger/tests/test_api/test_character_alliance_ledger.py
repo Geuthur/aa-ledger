@@ -50,6 +50,43 @@ class TestCharacterLedgerApi(AuthTestCase):
         self.assertEqual(len(data["characters"]), 1)
         self.assertEqual(data["characters"][0]["ledger"]["bounty"], 1000)
 
+    def test_get_ledger_should_split_the_chart_by_category(self):
+        # Test Data
+        for ref_type, amount in (
+            ("market_transaction", 500),
+            ("market_transaction", -200),
+            ("contract_price", 300),
+            ("brokers_fee", -50),
+        ):
+            CharacterJournalFactory(
+                character=self.owner,
+                amount=amount,
+                date=timezone.now().replace(microsecond=0, **DATE),
+                ref_type=ref_type,
+            )
+        self.client.force_login(self.user)
+
+        # Test Action
+        data = self.client.get(self.url).json()
+
+        # Expected Result
+        rows = {
+            (row["kind"], row["to"]): row["value"]
+            for row in data["billboard"]["chord_chart"]["series"]
+        }
+        self.assertEqual(
+            rows,
+            {
+                ("income", "Bounty"): 1000,
+                ("income", "Market"): 500,
+                ("income", "Contract"): 300,
+                ("costs", "Market"): 250,
+            },
+        )
+        ledger = data["characters"][0]["ledger"]
+        self.assertEqual(ledger["miscellaneous"], 800)
+        self.assertEqual(ledger["costs"], -250)
+
     def test_get_ledger_should_return_403_for_foreign_user(self):
         # Test Data
         self.client.force_login(self.user2)
@@ -88,9 +125,9 @@ class TestAllianceLedgerApi(AuthTestCase):
         super().setUpClass()
         cls.manage_user = create_manage_user()
         cls.audit = CorporationOwnerFactory(user=cls.manage_user)
-        division = DivisionFactory(corporation=cls.audit, balance=1000000)
+        cls.division = DivisionFactory(corporation=cls.audit, balance=1000000)
         CorporationJournalFactory(
-            division=division,
+            division=cls.division,
             amount=1000,
             date=timezone.now().replace(microsecond=0, **DATE),
             ref_type="bounty_prizes",
@@ -112,3 +149,40 @@ class TestAllianceLedgerApi(AuthTestCase):
         data = response.json()
         self.assertEqual(len(data["corporations"]), 1)
         self.assertEqual(data["corporations"][0]["ledger"]["bounty"], 1000)
+
+    def test_get_ledger_should_split_the_chart_by_category(self):
+        # Test Data
+        for ref_type, amount in (
+            ("market_transaction", 500),
+            ("market_transaction", -200),
+            ("contract_price", 300),
+            ("brokers_fee", -50),
+        ):
+            CorporationJournalFactory(
+                division=self.division,
+                amount=amount,
+                date=timezone.now().replace(microsecond=0, **DATE),
+                ref_type=ref_type,
+            )
+        self.client.force_login(self.manage_user)
+
+        # Test Action
+        data = self.client.get(self.url).json()
+
+        # Expected Result
+        rows = {
+            (row["kind"], row["to"]): row["value"]
+            for row in data["billboard"]["chord_chart"]["series"]
+        }
+        self.assertEqual(
+            rows,
+            {
+                ("income", "Bounty"): 1000,
+                ("income", "Market"): 500,
+                ("income", "Contract"): 300,
+                ("costs", "Market"): 250,
+            },
+        )
+        ledger = data["corporations"][0]["ledger"]
+        self.assertEqual(ledger["miscellaneous"], 800)
+        self.assertEqual(ledger["costs"], -250)

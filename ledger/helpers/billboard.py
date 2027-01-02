@@ -1,5 +1,5 @@
 # Standard Library
-from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from typing import Any
@@ -8,6 +8,12 @@ from typing import Any
 from django.db.models import TextChoices
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
+
+# AA Ledger
+from ledger.helpers.ref_type import RefTypeManager
+
+# Income (positive) and costs (negative) per ref type category.
+Breakdown = dict[str, dict[str, Decimal]]
 
 
 @dataclass
@@ -32,6 +38,32 @@ class BillboardData:
         return serialized_data
 
 
+def build_breakdown(amounts: Iterable[tuple[str, Decimal]]) -> Breakdown:
+    """
+    Split miscellaneous income and costs by ref type category.
+
+    Bounty and ESS are left out, they have their own totals in the ledger.
+
+    Args:
+        amounts (Iterable[tuple[str, Decimal]]): Ref type and amount of the journal entries.
+    Returns:
+        Breakdown: Sums per `RefTypeManager.CategoryChoice` value for `income` and `costs`.
+    """
+    category_of = {
+        ref_type: category
+        for category, ref_types in RefTypeManager.get_all_categories().items()
+        for ref_type in ref_types
+    }
+    breakdown: Breakdown = {"income": {}, "costs": {}}
+    for ref_type, amount in amounts:
+        category = category_of.get(ref_type)
+        if not amount or category in (None, "BOUNTY", "ESS"):
+            continue
+        sums = breakdown["income" if amount > 0 else "costs"]
+        sums[category] = sums.get(category, Decimal(0)) + amount
+    return breakdown
+
+
 class BillboardSystem:
     """BillboardSystem class to process billboard data."""
 
@@ -45,156 +77,73 @@ class BillboardSystem:
         COSTS = "Costs", _("Costs")
         UNKNOWN = "Unknown", _("Unknown")
 
-        BOUNTY_CHART = "Bounty Chart", _("Bounty")
-        ESS_CHART = "ESS Chart", _("ESS")
-        MINING_CHART = "Mining Chart", _("Mining")
-        MISCELLANEOUS_CHART = "Miscellaneous Chart", _("Miscellaneous")
-        COSTS_CHART = "Costs Chart", _("Costs")
-
-    # pylint: disable=too-many-branches,no-member
-    def create_chord_billboard(self, ledger_list) -> BillboardData | None:
+    def create_chord_billboard(
+        self, ledger_list: list, breakdowns: Mapping[int, Breakdown]
+    ) -> BillboardData:
         """
         Create chord billboard data from a list of ledger schemas.
 
         Args:
             ledger_list (list): List of ledger schemas (Character, Entity, Alliance).
+            breakdowns (Mapping[int, Breakdown]): Miscellaneous income and costs by
+                category, keyed by the ID of the character, entity or corporation.
         Returns:
-            BillboardData | None: The generated chord billboard data or None if no data.
+            BillboardData: One row per source and category with an amount.
         """
-        billboard = BillboardData(
-            categories=[],
-            series=[],
-        )
+        billboard = BillboardData(categories=[], series=[])
 
-        if len(ledger_list) == 0:
-            return None
-
-        for ledger in ledger_list:
+        for row in ledger_list:
             # Determine ledger type by presence of identifying attributes
-            if hasattr(ledger, "character"):
-                name = ledger.character.character_name
-            elif hasattr(ledger, "entity"):
-                name = ledger.entity.entity_name
-            elif hasattr(ledger, "corporation"):
-                name = ledger.corporation.entity_name
+            if hasattr(row, "character"):
+                source_id, name = (
+                    row.character.character_id,
+                    row.character.character_name,
+                )
+            elif hasattr(row, "entity"):
+                source_id, name = row.entity.entity_id, row.entity.entity_name
             else:
-                name = "Unknown"
+                source_id = row.corporation.entity_id
+                name = row.corporation.entity_name
 
-            bounty = ledger.ledger.bounty
-            ess = ledger.ledger.ess
-            miscellaneous = ledger.ledger.miscellaneous
-            costs = ledger.ledger.costs
-
-            # Only character ledgers have mining values
-            if hasattr(ledger, "character") and hasattr(ledger, "ledger"):
-                mining = getattr(ledger.ledger, "mining", 0)
-                if mining != 0:
-                    data = {
-                        "from": name,
-                        "to": self.Categories.MINING_CHART.label,
-                        "value": abs(mining),
-                        "kind": "income",
-                    }
-
-                    billboard.series.append(data)
-
-            if bounty != 0:
-                data = {
+            breakdown = breakdowns.get(source_id, {"income": {}, "costs": {}})
+            flows = [
+                # Only character ledgers have mining values
+                ("income", self.Categories.MINING, getattr(row.ledger, "mining", 0)),
+                ("income", self.Categories.BOUNTY, row.ledger.bounty),
+                ("income", self.Categories.ESS, row.ledger.ess),
+                *(
+                    (kind, RefTypeManager.CategoryChoice(category), amount)
+                    for kind in ("income", "costs")
+                    for category, amount in breakdown[kind].items()
+                ),
+            ]
+            billboard.series.extend(
+                {
                     "from": name,
-                    "to": self.Categories.BOUNTY_CHART.label,
-                    "value": abs(bounty),
-                    "kind": "income",
+                    "to": category.label,
+                    "value": abs(amount),
+                    "kind": kind,
                 }
+                for kind, category, amount in flows
+                if amount
+            )
 
-                billboard.series.append(data)
-            if ess != 0:
-                data = {
-                    "from": name,
-                    "to": self.Categories.ESS_CHART.label,
-                    "value": abs(ess),
-                    "kind": "income",
-                }
-
-                billboard.series.append(data)
-            if miscellaneous != 0:
-                data = {
-                    "from": name,
-                    "to": self.Categories.MISCELLANEOUS_CHART.label,
-                    "value": abs(miscellaneous),
-                    "kind": "income",
-                }
-
-                billboard.series.append(data)
-            if costs != 0:
-                data = {
-                    "from": name,
-                    "to": self.Categories.COSTS_CHART.label,
-                    "value": abs(costs),
-                    "kind": "costs",
-                }
-
-                billboard.series.append(data)
-
-        # Handle overflow
-        if len(billboard.series) > 25:
-            self.chord_handle_overflow(billboard)
         return billboard
 
-    def chord_handle_overflow(self, chord_billboard: BillboardData):
-        """
-        Handle overflow in the chord billboard data by grouping lesser entries into 'Others'.
-
-        Args:
-            chord_billboard (BillboardData): The chord billboard data to be processed.
-
-        Returns:
-            BillboardData: The updated chord billboard data with overflow handled.
-        """
-        if chord_billboard is None:
-            return chord_billboard
-
-        # Group by 'to' category
-        grouped = defaultdict(list)
-        for entry in chord_billboard.series:
-            grouped[entry["to"]].append(entry)
-
-        new_series = []
-        for to_category, entries in grouped.items():
-            # Sort each group by value descending
-            sorted_entries = sorted(entries, key=lambda x: x["value"], reverse=True)
-            if len(sorted_entries) > 25:
-                # Keep top 30, sum the rest as 'Others'
-                top_entries = sorted_entries[:25]
-                others_value = sum(e["value"] for e in sorted_entries[25:])
-                top_entries.append(
-                    {
-                        "from": "Others",
-                        "to": to_category,
-                        "value": others_value,
-                        "kind": sorted_entries[0]["kind"],
-                    }
-                )
-                new_series.extend(top_entries)
-            else:
-                new_series.extend(sorted_entries)
-
-        # Sort the final series by value descending for display
-        chord_billboard.series = sorted(
-            new_series, key=lambda x: x["value"], reverse=True
-        )
-        return chord_billboard
-
-    def create_billboards(self, ledger_list: list) -> dict | None:
+    def create_billboards(
+        self, ledger_list: list, breakdowns: Mapping[int, Breakdown]
+    ) -> dict | None:
         """
         Build the chord billboard from the ledger rows.
 
         Args:
             ledger_list (list): The ledger schemas used for the chord billboard.
+            breakdowns (Mapping[int, Breakdown]): See `create_chord_billboard`.
 
         Returns:
             dict | None: The chord billboard, or None if there is no data.
         """
-        chord_billboard = self.create_chord_billboard(ledger_list)
-        if not chord_billboard or not chord_billboard.series:
+        chord_billboard = self.create_chord_billboard(ledger_list, breakdowns)
+        if not chord_billboard.series:
             return None
         return chord_billboard.asdict()

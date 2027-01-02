@@ -39,7 +39,7 @@ from ledger.api.schema import (
     Section,
 )
 from ledger.constants import NPC_ENTITIES
-from ledger.helpers.billboard import BillboardSystem
+from ledger.helpers.billboard import BillboardSystem, Breakdown, build_breakdown
 from ledger.helpers.eveonline import get_character_portrait_url
 from ledger.helpers.ref_type import RefTypeManager
 from ledger.models.corporationaudit import (
@@ -211,7 +211,7 @@ class ApiEndpoints:
         self,
         entity: EntitySchema,
         entries_by_entity: dict[int, list[dict]],
-        processed_entry_ids: set[int],
+        processed_entries: dict[int, int],
     ) -> LedgerEntitySchema | None:
         """
         Aggregate the journal entries of an entity (and its alts).
@@ -221,7 +221,7 @@ class ApiEndpoints:
         Args:
             entity (EntitySchema): The entity for which to process entries.
             entries_by_entity (dict[int, list[dict]]): The mapping of entity IDs to their ledger entries.
-            processed_entry_ids (set[int]): Already processed entry IDs, updated in place.
+            processed_entries (dict[int, int]): Entity ID by already processed entry ID, updated in place.
         Returns:
             LedgerEntitySchema | None: The entity ledger or None if it has no entries.
         """
@@ -233,7 +233,7 @@ class ApiEndpoints:
         unique: dict[int, dict] = {
             r["entry_id"]: r
             for r in combined_entries
-            if r.get("entry_id") not in processed_entry_ids
+            if r.get("entry_id") not in processed_entries
         }
 
         # Skip Entity if no Ledger Entries
@@ -253,14 +253,14 @@ class ApiEndpoints:
         )
 
         # Mark these entries as processed so they won't be used again
-        processed_entry_ids.update(unique.keys())
+        processed_entries.update(dict.fromkeys(unique, entity.entity_id))
         return LedgerEntitySchema(entity=entity, ledger=ledger, members=members)
 
     def process_member_ledger_data(
         self,
         entity_ids: set[int],
         entries_by_entity: dict[int, list[dict]],
-        processed_entry_ids: set[int],
+        processed_entries: dict[int, int],
         entity_ledger_list: list[LedgerEntitySchema],
     ) -> list[int]:
         """
@@ -315,7 +315,7 @@ class ApiEndpoints:
                     is_member=True,
                 ),
                 entries_by_entity=entries_by_entity,
-                processed_entry_ids=processed_entry_ids,
+                processed_entries=processed_entries,
             )
             auth_entity_ids.extend(alt_ids)
             if response_ledger is not None:
@@ -326,7 +326,7 @@ class ApiEndpoints:
         self,
         entities: list[EveEntity],
         entries_by_entity: dict[int, list[dict]],
-        processed_entry_ids: set[int],
+        processed_entries: dict[int, int],
         entity_ledger_list: list[LedgerEntitySchema],
         corp_member_ids: set[int] | None = None,
         corp_id: int | None = None,
@@ -346,7 +346,7 @@ class ApiEndpoints:
                     is_member=is_member,
                 ),
                 entries_by_entity=entries_by_entity,
-                processed_entry_ids=processed_entry_ids,
+                processed_entries=processed_entries,
             )
             if response_ledger is not None:
                 entity_ledger_list.append(response_ledger)
@@ -383,7 +383,7 @@ class ApiEndpoints:
 
         entity_ids = set()
         entity_ledger_list: list[LedgerEntitySchema] = []
-        processed_entry_ids: set[int] = set()
+        processed_entries: dict[int, int] = {}
         entries_by_entity: dict[int, list[dict]] = defaultdict(list)
 
         for row in corp_journal.values(
@@ -409,7 +409,7 @@ class ApiEndpoints:
         auth_entity_ids = self.process_member_ledger_data(
             entity_ids=entity_ids,
             entries_by_entity=entries_by_entity,
-            processed_entry_ids=processed_entry_ids,
+            processed_entries=processed_entries,
             entity_ledger_list=entity_ledger_list,
         )
 
@@ -436,16 +436,37 @@ class ApiEndpoints:
             self._process_ledger_data(
                 entities=entity_group,
                 entries_by_entity=entries_by_entity,
-                processed_entry_ids=processed_entry_ids,
+                processed_entries=processed_entries,
                 entity_ledger_list=entity_ledger_list,
                 corp_member_ids=corp_member_ids,
                 corp_id=owner.eve_corporation.corporation_id,
             )
 
         return entity_ledger_list, BillboardSchema(
-            chord_chart=BillboardSystem().create_billboards(entity_ledger_list),
+            chord_chart=BillboardSystem().create_billboards(
+                entity_ledger_list,
+                self._breakdowns(entries_by_entity, processed_entries),
+            ),
             finance=self._finance(owner=owner, filters=filters, journal=corp_journal),
         )
+
+    def _breakdowns(
+        self,
+        entries_by_entity: dict[int, list[dict]],
+        processed_entries: dict[int, int],
+    ) -> dict[int, Breakdown]:
+        """Split miscellaneous income and costs of every entity by category.
+
+        Uses the same assignment of entries to entities as the ledger rows.
+        """
+        entries = {
+            row["entry_id"]: row for rows in entries_by_entity.values() for row in rows
+        }
+        amounts: dict[int, list[tuple[str, Decimal]]] = defaultdict(list)
+        for entry_id, entity_id in processed_entries.items():
+            row = entries[entry_id]
+            amounts[entity_id].append((row["ref_type"], row["amount"]))
+        return {entity_id: build_breakdown(rows) for entity_id, rows in amounts.items()}
 
     def _finance(
         self,

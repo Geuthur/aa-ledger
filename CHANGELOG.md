@@ -32,6 +32,10 @@ Section Order:
 
 - Development dependencies: `minimatch` 11.0.10 → 11.0.31 in both lockfiles (Dependabot alert GHSA-p9q2-3w37-w9wr, CPU DoS); the app itself is not affected
 
+### Changed
+
+- Distribution chart shows the single categories (Market, Industry, Incursion, ...) instead of "Miscellaneous" and "Costs", with readable labels; small categories and sources are summed up as "Other"
+
 ## [5.3.3] - 2026-12-27
 
 ### Changed
