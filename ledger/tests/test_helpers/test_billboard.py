@@ -1,10 +1,13 @@
+# Standard Library
+from decimal import Decimal
+
 # Django
 from django.utils import timezone
 
 # AA Ledger
 from ledger.api.corporation import LedgerEntitySchema
 from ledger.api.schema import DateFilter, EntitySchema, LedgerSchema
-from ledger.helpers.billboard import BillboardSystem
+from ledger.helpers.billboard import BillboardSystem, build_breakdown
 from ledger.models import CorporationWalletJournalEntry
 from ledger.tests import AuthTestCase
 from ledger.tests.testdata.factory import (
@@ -40,49 +43,48 @@ class TestBillboardSystemCreateBillboards(AuthTestCase):
                 ),
             )
         ]
+        cls.breakdowns = {
+            12345: build_breakdown(
+                [
+                    ("bounty_prizes", Decimal(1000)),
+                    ("ess_escrow_transfer", Decimal(500)),
+                    ("market_transaction", Decimal(200)),
+                    ("market_transaction", Decimal(-250)),
+                    ("brokers_fee", Decimal(-50)),
+                ]
+            )
+        }
 
     def test_create_billboards_should_return_chord_chart(self):
         # Test Action
-        chord_chart = BillboardSystem().create_billboards(self.ledger_list)
+        chord_chart = BillboardSystem().create_billboards(
+            self.ledger_list, self.breakdowns
+        )
 
         # Expected Result
         self.assertTrue(chord_chart["series"])
 
     def test_create_billboards_should_return_none_without_ledger_data(self):
         # Test Action
-        chord_chart = BillboardSystem().create_billboards([])
+        chord_chart = BillboardSystem().create_billboards([], {})
 
         # Expected Result
         self.assertIsNone(chord_chart)
 
-    def test_create_chord_billboard_should_mark_income_and_costs(self):
+    def test_create_chord_billboard_should_split_income_and_costs_by_category(self):
         # Test Action
-        chord = BillboardSystem().create_chord_billboard(self.ledger_list)
-
-        # Expected Result
-        kinds = {str(row["to"]): row["kind"] for row in chord.series}
-        self.assertEqual(
-            kinds,
-            {
-                str(BillboardSystem.Categories.BOUNTY_CHART.label): "income",
-                str(BillboardSystem.Categories.ESS_CHART.label): "income",
-                str(BillboardSystem.Categories.MISCELLANEOUS_CHART.label): "income",
-                str(BillboardSystem.Categories.COSTS_CHART.label): "costs",
-            },
+        chord = BillboardSystem().create_chord_billboard(
+            self.ledger_list, self.breakdowns
         )
 
-    def test_chord_handle_overflow_should_keep_kind_for_others(self):
-        # Test Data
-        chord = BillboardSystem().create_chord_billboard(self.ledger_list)
-        chord.series = [
-            {"from": f"Pilot {i}", "to": "Costs", "value": i, "kind": "costs"}
-            for i in range(30)
-        ]
-
-        # Test Action
-        BillboardSystem().chord_handle_overflow(chord)
-
         # Expected Result
-        others = [row for row in chord.series if row["from"] == "Others"]
-        self.assertEqual(len(others), 1)
-        self.assertEqual(others[0]["kind"], "costs")
+        rows = [(row["kind"], str(row["to"]), row["value"]) for row in chord.series]
+        self.assertEqual(
+            rows,
+            [
+                ("income", "Bounty", 1000),
+                ("income", "ESS", 500),
+                ("income", "Market", 200),
+                ("costs", "Market", 300),
+            ],
+        )

@@ -34,7 +34,7 @@ class TestCorporationLedgerApi(AuthTestCase):
         cls.division = DivisionFactory(
             corporation=cls.audit, division_id=1, balance=1000000
         )
-        CorporationJournalFactory(
+        cls.entry = CorporationJournalFactory(
             division=cls.division,
             amount=1000,
             date=timezone.now().replace(
@@ -60,6 +60,45 @@ class TestCorporationLedgerApi(AuthTestCase):
         data = response.json()
         self.assertEqual(len(data["entities"]), 1)
         self.assertEqual(data["entities"][0]["ledger"]["bounty"], 1000)
+
+    def test_get_ledger_should_split_the_chart_by_category(self):
+        # Test Data
+        for ref_type, amount in (
+            ("market_transaction", 500),
+            ("market_transaction", -200),
+            ("contract_price", 300),
+            ("brokers_fee", -50),
+        ):
+            CorporationJournalFactory(
+                division=self.division,
+                amount=amount,
+                date=self.entry.date,
+                first_party=self.entry.first_party,
+                second_party=self.entry.second_party,
+                ref_type=ref_type,
+            )
+        self.client.force_login(self.manage_user)
+
+        # Test Action
+        data = self.client.get(self.url).json()
+
+        # Expected Result
+        rows = {
+            (row["kind"], row["to"]): row["value"]
+            for row in data["billboard"]["chord_chart"]["series"]
+        }
+        self.assertEqual(
+            rows,
+            {
+                ("income", "Bounty"): 1000,
+                ("income", "Market"): 500,
+                ("income", "Contract"): 300,
+                ("costs", "Market"): 250,
+            },
+        )
+        ledger = data["entities"][0]["ledger"]
+        self.assertEqual(ledger["miscellaneous"], 800)
+        self.assertEqual(ledger["costs"], -250)
 
     def test_get_ledger_should_not_create_cache_tables(self):
         # Test Data

@@ -18,6 +18,7 @@ from ledger.api.schema import (
     FinancePeriodSchema,
     FinanceSchema,
 )
+from ledger.helpers.billboard import Breakdown, build_breakdown
 from ledger.helpers.ref_type import RefTypeManager
 
 
@@ -44,6 +45,16 @@ def _income_and_costs() -> dict:
         "income": Sum("amount", filter=Q(amount__gt=0)),
         "costs": Sum("amount", filter=Q(amount__lt=0)),
     }
+
+
+def get_journal_breakdown(journal: QuerySet) -> Breakdown:
+    """Miscellaneous income and costs of a journal by ref type category."""
+    rows = journal.order_by().values("ref_type").annotate(**_income_and_costs())
+    return build_breakdown(
+        (row["ref_type"], row[kind] or 0)
+        for row in rows
+        for kind in ("income", "costs")
+    )
 
 
 def get_finance_periods(

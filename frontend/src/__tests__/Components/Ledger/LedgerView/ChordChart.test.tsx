@@ -18,10 +18,14 @@ const withCosts = {
   series: [...billboard.series, { from: "Bob", to: "Costs", value: 30, kind: "costs" }],
 };
 
-const mockReducedMotion = (reduced: boolean) => {
+const mockReducedMotion = (reduced: boolean, phone = false) => {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn().mockReturnValue({ matches: reduced, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+    vi.fn((query: string) => ({
+      matches: query.includes("reduced-motion") ? reduced : phone,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
   );
 };
 
@@ -200,7 +204,7 @@ describe("ChordChart", () => {
 
     // Expected Result
     const labels = Array.from(container.querySelectorAll("svg text")).map((text) => text.textContent);
-    expect(labels).toEqual(["Income", "Costs", "Bounty", "ESS", "Alice", "Bob", "Costs"]);
+    expect(labels).toEqual(["Bounty", "ESS", "Alice", "Bob", "Costs"]);
     const bullets = screen.getAllByTestId("chord-bullet");
     expect(bullets).toHaveLength(3);
   });
@@ -225,6 +229,38 @@ describe("ChordChart", () => {
     expect(screen.getByText("Income + 150 ISK")).toBeInTheDocument();
     expect(screen.getByText("Costs − 30 ISK")).toBeInTheDocument();
     expect(screen.getByText("Net 120 ISK")).toBeInTheDocument();
+  });
+
+  it("keeps a category with income and costs apart", () => {
+    // Test Data
+    const market = {
+      categories: [],
+      series: [
+        { from: "Alice", to: "Market", value: 100, kind: "income" },
+        { from: "Alice", to: "Market", value: 60, kind: "costs" },
+      ],
+    };
+    const { container } = render(<ChordChart billboard={market} />);
+    expect(ribbons(container)).toHaveLength(2);
+
+    // Test Action
+    fireEvent.click(screen.getAllByRole("button", { name: "Hide Market" })[0]);
+
+    // Expected Result
+    expect(ribbons(container)).toHaveLength(1);
+    expect(ribbons(container)[0]).toHaveAttribute("fill", "#e05252");
+  });
+
+  it("draws larger and shorter labels on a phone", () => {
+    // Test Data
+    const long = { categories: [], series: [{ from: "Alice", to: "Incursion & Insurgency", value: 1, kind: "income" }] };
+    mockReducedMotion(true, true);
+
+    // Test Action
+    render(<ChordChart billboard={long} />);
+
+    // Expected Result
+    expect(screen.getByText("Incursion &…", { selector: "text" })).toHaveAttribute("font-size", "22");
   });
 
   it("groups the legend into income, costs and sources", () => {

@@ -20,7 +20,7 @@ from ledger.api.helpers.core import (
     get_alliance_or_none,
     get_available_years,
 )
-from ledger.api.helpers.finance import build_finance
+from ledger.api.helpers.finance import build_finance, get_journal_breakdown
 from ledger.api.schema import (
     BillboardSchema,
     DateFilter,
@@ -33,7 +33,7 @@ from ledger.api.schema import (
     Section,
     UpdateStatusSchema,
 )
-from ledger.helpers.billboard import BillboardSystem
+from ledger.helpers.billboard import BillboardSystem, Breakdown
 from ledger.helpers.eveonline import get_alliance_logo_url, get_corporation_logo_url
 from ledger.models.corporationaudit import (
     CorporationOwner,
@@ -169,6 +169,7 @@ class ApiEndpoints:
         )
 
         alliance_ledger_list: list[LedgerAllianceSchema] = []
+        breakdowns: dict[int, Breakdown] = {}
         for corporation in corporations:
             corporation_id = corporation.eve_corporation.corporation_id
             wallet_journal = filters.filter(
@@ -189,6 +190,7 @@ class ApiEndpoints:
             miscellaneous = wallet_journal.aggregate_miscellaneous()
             costs = wallet_journal.aggregate_costs()
 
+            breakdowns[corporation_id] = get_journal_breakdown(wallet_journal)
             is_member = bool(user_corp_ids and corporation_id in user_corp_ids)
             alliance_ledger_list.append(
                 LedgerAllianceSchema(
@@ -216,7 +218,9 @@ class ApiEndpoints:
             corporation__in=corporations
         ).aggregate(total=Sum("balance"))["total"]
         return alliance_ledger_list, BillboardSchema(
-            chord_chart=BillboardSystem().create_billboards(alliance_ledger_list),
+            chord_chart=BillboardSystem().create_billboards(
+                alliance_ledger_list, breakdowns
+            ),
             finance=build_finance(
                 journal=corporations_journal,
                 filters=filters,

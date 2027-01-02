@@ -15,26 +15,31 @@ import { useTranslation } from "react-i18next";
 // AA Ledger
 import type { BillboardData } from "@/Api/schema";
 import { useAnimationProgress, prefersReducedMotion } from "@/Hooks/useAnimationProgress";
-import { buildChordMatrix } from "@/Utils/billboard";
+import { useMediaQuery } from "@/Hooks/useMediaQuery";
+import { buildChordMatrix, placeChordLabels } from "@/Utils/billboard";
 import type { ChordKind } from "@/Utils/billboard";
 
-const SIZE = 560;
-const LABEL_SPACE = 110;
-const OUTER_RADIUS = SIZE / 2 - LABEL_SPACE;
+// The circle keeps its size in both layouts. On a phone the drawing shrinks to half its
+// size, so the labels are drawn larger there and get shortened earlier.
+const WIDE_LAYOUT = { width: 720, height: 410, fontSize: 13, lineHeight: 16, maxLength: 24 };
+const PHONE_LAYOUT = { width: 670, height: 430, fontSize: 22, lineHeight: 25, maxLength: 12 };
+const OUTER_RADIUS = 170;
 const INNER_RADIUS = OUTER_RADIUS - 10;
 const HOVER_POP = 6;
 const DIMMED = 0.08;
 const BULLET_RADIUS = 5;
 const BRACKET_GAP = 4;
 const BRACKET_WIDTH = 4;
-const LABEL_OFFSET = BRACKET_GAP + BRACKET_WIDTH + 6;
+const LABEL_RADIUS = OUTER_RADIUS + BRACKET_GAP + BRACKET_WIDTH + 8;
 
-const INCOME_COLORS = ["#2e7d32", "#43a047", "#66bb6a", "#81c784"];
-const COSTS_COLORS = ["#e05252", "#c62828", "#ef9a9a"];
+const INCOME_COLORS = ["#2e7d32", "#43a047", "#81c784", "#558b2f", "#66bb6a", "#a5d6a7", "#9ccc65", "#388e3c"];
+const COSTS_COLORS = ["#e05252", "#c62828", "#ef9a9a", "#d8643c", "#b83a5a", "#f07c6c", "#a93226", "#f4b6a6"];
 const INCOME_COLOR = "#43a047";
 const COSTS_COLOR = "#e05252";
 
 type Active = { kind: "group"; index: number } | { kind: "ribbon"; key: string } | null;
+
+const shorten = (name: string, maxLength: number) => (name.length > maxLength ? `${name.slice(0, maxLength - 1)}…` : name);
 
 const ribbonKey = (chord: Chord) => `${chord.source.index}-${chord.target.index}`;
 
@@ -78,7 +83,7 @@ interface ChordDiagramProps {
 
 /** Arcs grow, ribbons fade in, bullets flow along the links and hovering highlights the connected flows, like the former amCharts diagram. */
 function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }: ChordDiagramProps) {
-  const { t } = useTranslation();
+  const layout = useMediaQuery("(max-width: 575.98px)") ? PHONE_LAYOUT : WIDE_LAYOUT;
   const progress = useAnimationProgress();
   const [active, setActive] = useState<Active>(null);
   const animateBullets = !prefersReducedMotion();
@@ -116,6 +121,12 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
         endAngle: startAngle + (endAngle - startAngle) * progress,
       }) ?? undefined;
 
+  const labels = placeChordLabels(
+    chords.groups.map((group) => (group.startAngle + group.endAngle) / 2),
+    LABEL_RADIUS,
+    layout.lineHeight,
+  );
+
   const ribbonOpacity = (chord: Chord) => {
     if (active === null) return 0.7;
     if (active.kind === "ribbon") return active.key === ribbonKey(chord) ? 0.95 : DIMMED;
@@ -145,7 +156,7 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
       {title && <figcaption className="fw-bold text-center">{title}</figcaption>}
       {summary}
       <svg
-        viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`}
+        viewBox={`${-layout.width / 2} ${-layout.height / 2} ${layout.width} ${layout.height}`}
         role="img"
         aria-label={title}
         className="w-100 lg-chord-svg"
@@ -188,32 +199,18 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
           </g>
         )}
         <g aria-hidden="true" pointerEvents="none">
-          {brackets.map((bracket) => {
-            const [x, y] = point((bracket.startAngle + bracket.endAngle) / 2, OUTER_RADIUS + LABEL_SPACE - 14);
-            const limit = SIZE / 2 - 40;
-            return (
-              <Fragment key={bracket.kind}>
-                <path d={bracketPath(bracket.startAngle, bracket.endAngle)} fill={bracket.color} data-testid={`chord-bracket-${bracket.kind}`} />
-                <text
-                  x={Math.max(-limit, Math.min(limit, x))}
-                  y={Math.max(-SIZE / 2 + 12, Math.min(SIZE / 2 - 12, y))}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontSize={12}
-                  fontWeight={700}
-                  fill={bracket.color}
-                  fillOpacity={progress}
-                  className="lg-chord-bracket-label"
-                >
-                  {bracket.kind === "income" ? t("Income") : t("Costs")}
-                </text>
-              </Fragment>
-            );
-          })}
+          {brackets.map((bracket) => (
+            <path
+              key={bracket.kind}
+              d={bracketPath(bracket.startAngle, bracket.endAngle)}
+              fill={bracket.color}
+              data-testid={`chord-bracket-${bracket.kind}`}
+            />
+          ))}
         </g>
         {chords.groups.map((group) => {
-          const angle = (group.startAngle + group.endAngle) / 2;
-          const flip = angle > Math.PI;
+          const label = labels[group.index];
+          const direction = label.side === "right" ? 1 : -1;
           return (
             <g
               key={group.index}
@@ -227,14 +224,15 @@ function ChordDiagram({ names, kinds, colors, chords, title, summary, onSelect }
                 <path d={arcPath(group)} fill={colors[group.index]} />,
               )}
               <text
-                transform={`rotate(${(angle * 180) / Math.PI - 90}) translate(${OUTER_RADIUS + LABEL_OFFSET}) ${flip ? "rotate(180)" : ""}`}
-                textAnchor={flip ? "end" : "start"}
+                x={label.x + direction * 6}
+                y={label.y}
+                textAnchor={direction === 1 ? "start" : "end"}
                 dominantBaseline="middle"
-                fontSize={11}
+                fontSize={layout.fontSize}
                 fill="currentColor"
                 fillOpacity={progress}
               >
-                {names[group.index]}
+                {shorten(names[group.index], layout.maxLength)}
               </text>
             </g>
           );
@@ -253,9 +251,11 @@ export interface ChordChartProps {
 function ChordChart({ billboard, title }: ChordChartProps) {
   const { t } = useTranslation();
   const [hidden, setHidden] = useState<string[]>([]);
+  // Nodes are identified by kind and name, a category may have income and costs.
   const [selected, setSelected] = useState<string | null>(null);
 
-  const full = useMemo(() => buildChordMatrix(billboard), [billboard]);
+  const full = useMemo(() => buildChordMatrix(billboard, t("Other")), [billboard, t]);
+  const keys = useMemo(() => full.names.map((name, index) => `${full.kinds[index]}:${name}`), [full]);
   const fullColors = useMemo(() => nodeColors(full.kinds), [full]);
   const totals = useMemo(() => {
     // Income leaves its category row, costs arrive in their category column.
@@ -264,23 +264,24 @@ function ChordChart({ billboard, title }: ChordChartProps) {
     const costs = sum(full.kinds.map((kind, index) => (kind === "costs" ? sum(full.matrix.map((row) => row[index])) : 0)));
     return { income, costs, net: income - costs };
   }, [full]);
-  const signature = `${full.names.join("|")}:${full.matrix.flat().reduce((sum, value) => sum + value, 0)}`;
+  const signature = `${keys.join("|")}:${full.matrix.flat().reduce((sum, value) => sum + value, 0)}`;
 
   const model = useMemo(() => {
-    const visible = full.names.map((_, index) => index).filter((index) => !hidden.includes(full.names[index]));
+    const visible = full.names.map((_, index) => index).filter((index) => !hidden.includes(keys[index]));
     const matrix = visible.map((row) => visible.map((column) => full.matrix[row][column]));
     if (!matrix.flat().some((value) => value > 0)) return null;
 
     return {
+      keys: visible.map((index) => keys[index]),
       names: visible.map((index) => full.names[index]),
       kinds: visible.map((index) => full.kinds[index]),
       colors: visible.map((index) => fullColors[index]),
       chords: chordDirected().padAngle(0.04).sortSubgroups((a, b) => b - a)(matrix),
     };
-  }, [full, fullColors, hidden]);
+  }, [full, fullColors, hidden, keys]);
 
   const details = useMemo(() => {
-    const index = selected === null ? -1 : full.names.indexOf(selected);
+    const index = selected === null ? -1 : keys.indexOf(selected);
     if (index < 0) return null;
 
     const flows = [
@@ -291,21 +292,22 @@ function ChordChart({ billboard, title }: ChordChartProps) {
       .sort((a, b) => b.value - a.value);
     const total = flows.reduce((sum, flow) => sum + flow.value, 0);
     return { index, flows, total };
-  }, [full, selected]);
+  }, [full, keys, selected]);
 
   if (full.names.length === 0) return null;
 
-  const toggleHidden = (name: string) =>
-    setHidden((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
-  const toggleSelected = (name: string) => setSelected((current) => (current === name ? null : name));
+  const toggleHidden = (key: string) =>
+    setHidden((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
+  const toggleSelected = (key: string) => setSelected((current) => (current === key ? null : key));
 
   const renderChip = (index: number) => {
     const name = full.names[index];
-    const isHidden = hidden.includes(name);
+    const key = keys[index];
+    const isHidden = hidden.includes(key);
     const toggleLabel = isHidden ? t("Show {{name}}", { name }) : t("Hide {{name}}", { name });
     const detailsLabel = t("Details for {{name}}", { name });
     return (
-      <span key={name} className="lg-chord-chip d-inline-flex align-items-center overflow-hidden" data-hidden={isHidden}>
+      <span key={key} className="lg-chord-chip d-inline-flex align-items-center overflow-hidden" data-hidden={isHidden}>
         {renderTooltip(
           toggleLabel,
           <button
@@ -313,7 +315,7 @@ function ChordChart({ billboard, title }: ChordChartProps) {
             className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
             aria-label={toggleLabel}
             aria-pressed={!isHidden}
-            onClick={() => toggleHidden(name)}
+            onClick={() => toggleHidden(key)}
           >
             <span className="lg-chord-dot d-inline-block flex-shrink-0 rounded-circle" style={{ background: fullColors[index] }} />
             <span>{name}</span>
@@ -326,8 +328,8 @@ function ChordChart({ billboard, title }: ChordChartProps) {
             type="button"
             className="lg-chord-toggle d-inline-flex align-items-center gap-2 px-2 py-1"
             aria-label={detailsLabel}
-            aria-pressed={selected === name}
-            onClick={() => toggleSelected(name)}
+            aria-pressed={selected === key}
+            onClick={() => toggleSelected(key)}
           >
             <Info size={12} />
           </button>,
@@ -373,7 +375,7 @@ function ChordChart({ billboard, title }: ChordChartProps) {
           chords={model.chords}
           title={title}
           summary={summary}
-          onSelect={(index) => toggleSelected(model.names[index])}
+          onSelect={(index) => toggleSelected(model.keys[index])}
         />
       ) : (
         <p className="text-center text-muted my-5">{t("No flows to display")}</p>
@@ -402,9 +404,9 @@ function ChordChart({ billboard, title }: ChordChartProps) {
       </div>
 
       {details && (
-        <div className="lg-chord-details mt-3 px-3 py-2 small rounded" role="region" aria-label={t("Details for {{name}}", { name: selected })}>
+        <div className="lg-chord-details mt-3 px-3 py-2 small rounded" role="region" aria-label={t("Details for {{name}}", { name: full.names[details.index] })}>
           <div className="d-flex justify-content-between align-items-center mb-2">
-            <strong>{selected}</strong>
+            <strong>{full.names[details.index]}</strong>
             <span>{formatIsk(details.total)}</span>
           </div>
           <ul className="list-unstyled m-0">

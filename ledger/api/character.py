@@ -17,7 +17,7 @@ from ledger.api.helpers.core import (
     get_available_years,
     get_characterowner_or_none,
 )
-from ledger.api.helpers.finance import build_finance
+from ledger.api.helpers.finance import build_finance, get_journal_breakdown
 from ledger.api.schema import (
     BillboardSchema,
     CategorySchema,
@@ -33,7 +33,7 @@ from ledger.api.schema import (
     Section,
     UpdateStatusSchema,
 )
-from ledger.helpers.billboard import BillboardSystem
+from ledger.helpers.billboard import BillboardSystem, Breakdown
 from ledger.helpers.eveonline import get_character_portrait_url
 from ledger.helpers.ref_type import RefTypeManager
 from ledger.models import EveEntity
@@ -158,6 +158,7 @@ class ApiEndpoints:
         ).order_by("-date")
 
         character_ledger_list: list[LedgerCharacterSchema] = []
+        breakdowns: dict[int, Breakdown] = {}
         for character in characters:
             character_journal = wallet_journal.filter(character=character)
             character_mining_journal = mining_journal.filter(character=character)
@@ -172,6 +173,9 @@ class ApiEndpoints:
             costs = character_journal.aggregate_costs()
             miscellaneous = character_journal.aggregate_miscellaneous()
 
+            breakdowns[character.eve_character.character_id] = get_journal_breakdown(
+                character_journal
+            )
             character_ledger_list.append(
                 LedgerCharacterSchema(
                     character=OwnerSchema(
@@ -194,7 +198,9 @@ class ApiEndpoints:
 
         balance = characters.aggregate(total=Sum("balance"))["total"]
         return character_ledger_list, BillboardSchema(
-            chord_chart=BillboardSystem().create_billboards(character_ledger_list),
+            chord_chart=BillboardSystem().create_billboards(
+                character_ledger_list, breakdowns
+            ),
             finance=build_finance(
                 journal=wallet_journal,
                 filters=filters,
